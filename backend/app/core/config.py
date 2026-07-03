@@ -1,0 +1,132 @@
+"""Typed, validated application configuration.
+
+Configuration is loaded once at import time from environment variables (and a
+local ``.env`` for development) using ``pydantic-settings``. Two principles:
+
+1. **Fail fast** — invalid or missing required configuration raises at startup,
+   never at first request.
+2. **Single source of truth** — every tunable is declared here with a type, a
+   default where sensible, and validation. No module reads ``os.environ``
+   directly.
+
+All variables use the ``DELPHI_`` prefix to avoid collisions with unrelated
+environment variables on shared hosts.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated
+
+from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# Repo root is two levels up from this file: backend/app/core/config.py
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Environment(StrEnum):
+    """Deployment environment the process is running in."""
+
+    DEVELOPMENT = "development"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+
+class LogFormat(StrEnum):
+    """Rendering strategy for structured log output."""
+
+    JSON = "json"
+    CONSOLE = "console"
+
+
+class LogLevel(StrEnum):
+    """Standard library logging levels, expressed as strings for config."""
+
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+    CRITICAL = "CRITICAL"
+
+
+class Settings(BaseSettings):
+    """Application settings sourced from the environment.
+
+    Attributes are grouped by concern. Every field is typed so that MyPy and
+    Pydantic together guarantee the shape of configuration at runtime.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="DELPHI_",
+        env_file=(_REPO_ROOT / ".env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # --- Application ---------------------------------------------------------
+    app_name: str = Field(default="Delphi", description="Service name in logs/metadata.")
+    environment: Environment = Field(default=Environment.DEVELOPMENT)
+    debug: bool = Field(default=False, description="Enable interactive docs and verbose errors.")
+
+    # --- Observability -------------------------------------------------------
+    log_level: LogLevel = Field(default=LogLevel.INFO)
+    log_format: LogFormat = Field(default=LogFormat.CONSOLE)
+
+    # --- HTTP server ---------------------------------------------------------
+    host: str = Field(default="0.0.0.0")  # noqa: S104 - binding is intentional for containers
+    port: int = Field(default=8000, ge=1, le=65535)
+    # NoDecode disables pydantic-settings' default JSON decoding for this field
+    # so the validator below can accept a plain comma-separated env string.
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
+    # --- API surface ---------------------------------------------------------
+    api_v1_prefix: str = Field(default="/api/v1")
+
+    # --- Datastores ----------------------------------------------------------
+    database_url: PostgresDsn = Field(
+        default=PostgresDsn(
+            "postgresql+asyncpg://delphi:delphi_dev_password_change_me@localhost:5432/delphi"
+        ),
+        description="Async SQLAlchemy DSN (postgresql+asyncpg://...).",
+    )
+    redis_url: RedisDsn = Field(
+        default=RedisDsn("redis://localhost:6379/0"),
+        description="Redis connection URL.",
+    )
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_cors_origins(cls, value: object) -> object:
+        """Accept a comma-separated string (env-friendly) or a real list."""
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        """True when running under the production environment."""
+        return self.environment is Environment.PRODUCTION
+
+    @property
+    def database_url_str(self) -> str:
+        """DSN as a plain string for SQLAlchemy engine creation."""
+        return str(self.database_url)
+
+    @property
+    def redis_url_str(self) -> str:
+        """Redis URL as a plain string for client creation."""
+        return str(self.redis_url)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return the process-wide settings singleton.
+
+    Cached so the ``.env`` file and environment are parsed exactly once. Tests
+    can clear the cache via ``get_settings.cache_clear()`` to inject overrides.
+    """
+    return Settings()
