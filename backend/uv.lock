@@ -299,10 +299,10 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.5.0" },
     { name = "redis", specifier = ">=5.2.0" },
     { name = "scipy", marker = "extra == 'analytics'", specifier = ">=1.14.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.51" },
     { name = "statsmodels", marker = "extra == 'analytics'", specifier = ">=0.14.0" },
     { name = "structlog", specifier = ">=24.4.0" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.34.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.49.0" },
 ]
 provides-extras = ["analytics"]
 
