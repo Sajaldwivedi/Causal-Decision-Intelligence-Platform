@@ -14,7 +14,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from slowapi.errors import RateLimitExceeded
 from starlette.middleware.cors import CORSMiddleware
+
+from app.presentation.rate_limit import limiter
 
 from app import __version__
 from app.core.config import Settings, get_settings
@@ -30,7 +33,7 @@ _logger = get_logger(__name__)
 
 # Explicit CORS allowlists — never use wildcard methods/headers with credentials.
 _CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
-_CORS_HEADERS = ["Authorization", "Content-Type", "X-Request-ID"]
+_CORS_HEADERS = ["Authorization", "Content-Type", "X-Organization-ID", "X-Request-ID"]
 
 
 @asynccontextmanager
@@ -67,6 +70,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.limiter = limiter
+    from slowapi import _rate_limit_exceeded_handler
+
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
 
     _configure_middleware(app, settings)
     register_exception_handlers(app)
