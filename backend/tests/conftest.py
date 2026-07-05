@@ -15,8 +15,10 @@ from httpx import ASGITransport, AsyncClient
 
 from app.core.config import Environment, LogFormat, Settings, get_settings
 from app.main import create_app
+from app.presentation.api import deps
 from app.shared.exceptions import BusinessValidationError, DelphiError, NotFoundError
 from tests.fakes import FakeHealthProbe
+from tests.identity_fakes import InMemoryIdentityStore
 
 
 @pytest.fixture(autouse=True)
@@ -78,6 +80,32 @@ def _register_test_routes(app: FastAPI) -> None:
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     """Async HTTP client bound to the ASGI app."""
     transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
+        yield http_client
+
+
+@pytest.fixture
+def identity_store() -> InMemoryIdentityStore:
+    return InMemoryIdentityStore()
+
+
+@pytest.fixture
+def identity_app(app: FastAPI, identity_store: InMemoryIdentityStore) -> FastAPI:
+    """App with in-memory identity repositories (no database required)."""
+    store = identity_store
+    app.dependency_overrides[deps.get_user_repository] = lambda: store.user_repo()
+    app.dependency_overrides[deps.get_organization_repository] = lambda: store.organization_repo()
+    app.dependency_overrides[deps.get_membership_repository] = lambda: store.membership_repo()
+    app.dependency_overrides[deps.get_workspace_repository] = lambda: store.workspace_repo()
+    app.dependency_overrides[deps.get_project_repository] = lambda: store.project_repo()
+    app.dependency_overrides[deps.get_refresh_token_repository] = lambda: store.refresh_token_repo()
+    app.dependency_overrides[deps.get_audit_log_repository] = lambda: store.audit_log_repo()
+    return app
+
+
+@pytest.fixture
+async def identity_client(identity_app: FastAPI) -> AsyncIterator[AsyncClient]:
+    transport = ASGITransport(app=identity_app, raise_app_exceptions=False)
     async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
         yield http_client
 

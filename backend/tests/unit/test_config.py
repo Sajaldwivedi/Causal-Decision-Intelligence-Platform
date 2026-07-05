@@ -34,6 +34,7 @@ def test_is_production_flag() -> None:
         environment=Environment.PRODUCTION,
         debug=False,
         database_url=_PROD_DATABASE_URL,  # type: ignore[arg-type]
+        jwt_secret_key="production_jwt_secret_with_sufficient_entropy",
     )
     assert prod_settings.is_production
     assert not Settings(environment=Environment.DEVELOPMENT).is_production
