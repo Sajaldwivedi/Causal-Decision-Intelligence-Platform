@@ -131,6 +131,71 @@ intentionally unversioned.
 ## Frontend architecture
 
 The SPA is **feature-first**: shared primitives in `components/` and `lib/`, cross-cutting
-providers in `app/providers`, and future capabilities as self-contained modules under `features/`.
+providers in `app/providers`, and capabilities as self-contained modules under `features/`.
 Server state is owned by **TanStack Query** via a typed API client (`services/api`); the app never
 hand-rolls fetch/loading/error state. See [`frontend/README.md`](../frontend/README.md).
+
+## Phase 2 — Identity, tenancy, and authorization
+
+Phase 2 establishes the multi-tenant ownership model every future module inherits.
+
+### Entity hierarchy
+
+```
+User ──▶ Membership ──▶ Organization ──▶ Workspace ──▶ Project ──▶ (future datasets)
+```
+
+| Entity | Purpose |
+|--------|---------|
+| **User** | Global identity; credentials live in infrastructure only |
+| **Membership** | Links a user to an organization with a role |
+| **Organization** | Top-level tenant boundary (billing, isolation) |
+| **Workspace** | Collaboration partition within an org |
+| **Project** | Unit of analytical work; future datasets attach here |
+| **RefreshToken** | Hashed, rotatable session continuity with reuse detection |
+| **AuditLog** | Append-only security event trail |
+
+See [docs/identity-and-tenancy.md](identity-and-tenancy.md) for the ERD, auth flow, RBAC matrix,
+and API reference.
+
+### Multi-tenancy strategy
+
+Shared PostgreSQL with **row-level isolation** scoped by `organization_id`. Every tenant-aware
+query receives a `TenantContext` (`user_id`, `organization_id`, `role`) resolved from the
+`X-Organization-ID` header plus membership lookup. This avoids per-tenant databases while keeping
+queries filterable and auditable.
+
+### Authentication
+
+- **Access tokens:** short-lived JWT (15 min default), sent as `Authorization: Bearer`.
+- **Refresh tokens:** opaque, hashed in DB, rotated on each refresh; delivered as httpOnly cookie
+  scoped to `/api/v1/auth` (SameSite=Lax; Secure in production).
+- **Passwords:** Argon2id with validation (8–128 chars, letter + digit).
+- **Rate limiting:** SlowAPI on auth endpoints (`DELPHI_AUTH_RATE_LIMIT`).
+- **Future-ready:** OAuth, email verification, and password reset can plug in without refactoring
+  the use-case layer.
+
+### Authorization
+
+Centralized in `application/authorization/authorization_service.py`. Roles: **Owner**, **Admin**,
+**Analyst**, **Viewer**. Permission checks happen in use-cases via `require_permission()` — never
+scattered in routers.
+
+### API endpoints (v1)
+
+| Method | Path | Auth |
+|--------|------|------|
+| POST | `/api/v1/auth/register` | Public |
+| POST | `/api/v1/auth/login` | Public |
+| POST | `/api/v1/auth/refresh` | Cookie |
+| POST | `/api/v1/auth/logout` | Optional bearer |
+| GET | `/api/v1/auth/me` | Bearer |
+| GET/POST | `/api/v1/organizations` | Bearer |
+| GET/POST | `/api/v1/workspaces` | Bearer + `X-Organization-ID` |
+| GET/POST | `/api/v1/projects` | Bearer + `X-Organization-ID` |
+
+All success responses use `{ "data": … }`. Run migrations before first use:
+
+```bash
+cd backend && uv run alembic upgrade head
+```

@@ -16,9 +16,10 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 1 — Engineering Foundation.** This repository currently contains a
-> production-grade foundation (architecture, tooling, CI/CD, containers, health endpoints) with
-> **no analytics implemented yet**. See the [Roadmap](docs/roadmap.md).
+> **Status: Phase 2 — Identity & Tenancy.** The platform now supports user registration,
+> JWT authentication with refresh-token rotation, organization/workspace/project hierarchy,
+> RBAC foundations, and multi-tenant data ownership. Analytics modules are not implemented yet.
+> See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
 
@@ -92,6 +93,7 @@ The full rationale — including why `config`/`logging` live in `core/` rather t
 ```bash
 cp .env.example .env          # adjust values as needed
 docker compose up --build
+cd backend && uv run alembic upgrade head   # apply Phase 2 schema
 ```
 
 | Service | URL |
@@ -132,6 +134,7 @@ make lint && make test          # backend + frontend gates
 ## Documentation
 
 - [Architecture overview](docs/architecture.md)
+- [Identity & tenancy (Phase 2)](docs/identity-and-tenancy.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

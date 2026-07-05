@@ -21,6 +21,11 @@ typed settings classes (Pydantic on the backend). The canonical template is
 | `DELPHI_API_V1_PREFIX` | `/api/v1` | Mount prefix for versioned API. |
 | `DELPHI_DATABASE_URL` | `postgresql+asyncpg://…` | Async SQLAlchemy DSN. |
 | `DELPHI_REDIS_URL` | `redis://localhost:6379/0` | Redis connection URL. |
+| `DELPHI_JWT_SECRET_KEY` | *(dev default)* | Symmetric key for JWT access tokens. **Must be changed in production.** |
+| `DELPHI_JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | `15` | Access token lifetime. |
+| `DELPHI_JWT_REFRESH_TOKEN_EXPIRE_DAYS` | `7` | Refresh token lifetime. |
+| `DELPHI_REFRESH_TOKEN_COOKIE_NAME` | `delphi_refresh_token` | httpOnly cookie name for refresh tokens. |
+| `DELPHI_AUTH_RATE_LIMIT` | `10/minute` | SlowAPI rate limit for auth endpoints. |
 
 ### PostgreSQL (consumed by docker-compose)
 
