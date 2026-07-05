@@ -1,0 +1,82 @@
+"""Role and permission value objects for organization-scoped RBAC.
+
+Roles are assigned via Membership (organization ↔ user). Permissions are
+checked centrally by the authorization service — never scattered in routers.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class MembershipRole(StrEnum):
+    """Organization-level role. Ordered by privilege (highest first)."""
+
+    OWNER = "owner"
+    ADMIN = "admin"
+    ANALYST = "analyst"
+    VIEWER = "viewer"
+
+    @property
+    def rank(self) -> int:
+        """Numeric rank where lower is more privileged."""
+        return _ROLE_RANK[self]
+
+
+_ROLE_RANK: dict[MembershipRole, int] = {
+    MembershipRole.OWNER: 0,
+    MembershipRole.ADMIN: 1,
+    MembershipRole.ANALYST: 2,
+    MembershipRole.VIEWER: 3,
+}
+
+
+class Permission(StrEnum):
+    """Fine-grained capabilities checked by the authorization service."""
+
+    # Organization
+    ORGANIZATION_READ = "organization:read"
+    ORGANIZATION_UPDATE = "organization:update"
+    ORGANIZATION_DELETE = "organization:delete"
+    MEMBER_INVITE = "member:invite"
+    MEMBER_MANAGE = "member:manage"
+
+    # Workspace
+    WORKSPACE_CREATE = "workspace:create"
+    WORKSPACE_READ = "workspace:read"
+    WORKSPACE_UPDATE = "workspace:update"
+    WORKSPACE_DELETE = "workspace:delete"
+
+    # Project
+    PROJECT_CREATE = "project:create"
+    PROJECT_READ = "project:read"
+    PROJECT_UPDATE = "project:update"
+    PROJECT_DELETE = "project:delete"
+
+
+ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
+    MembershipRole.OWNER: frozenset(Permission),
+    MembershipRole.ADMIN: frozenset(
+        p
+        for p in Permission
+        if p not in {Permission.ORGANIZATION_DELETE}
+    ),
+    MembershipRole.ANALYST: frozenset(
+        {
+            Permission.ORGANIZATION_READ,
+            Permission.WORKSPACE_READ,
+            Permission.WORKSPACE_CREATE,
+            Permission.WORKSPACE_UPDATE,
+            Permission.PROJECT_CREATE,
+            Permission.PROJECT_READ,
+            Permission.PROJECT_UPDATE,
+        }
+    ),
+    MembershipRole.VIEWER: frozenset(
+        {
+            Permission.ORGANIZATION_READ,
+            Permission.WORKSPACE_READ,
+            Permission.PROJECT_READ,
+        }
+    ),
+}

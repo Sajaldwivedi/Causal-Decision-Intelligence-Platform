@@ -71,3 +71,17 @@ class ServiceUnavailableError(DelphiError):
 
     code = "service_unavailable"
     status_code = HTTPStatus.SERVICE_UNAVAILABLE
+
+
+class AuthenticationError(DelphiError):
+    """Authentication failed or credentials are invalid."""
+
+    code = "authentication_error"
+    status_code = HTTPStatus.UNAUTHORIZED
+
+
+class ForbiddenError(DelphiError):
+    """The caller is authenticated but lacks permission."""
+
+    code = "forbidden"
+    status_code = HTTPStatus.FORBIDDEN
