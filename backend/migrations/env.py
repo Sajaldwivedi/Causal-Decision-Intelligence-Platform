@@ -16,8 +16,16 @@ from sqlalchemy.pool import NullPool
 from app.core.config import get_settings
 from app.infrastructure.database.base import Base
 
-# Import ORM model modules here so their tables register on ``Base.metadata``
-# and Alembic autogenerate can detect them. (None exist yet.)
+# Import ORM model modules here so their tables register on ``Base.metadata``.
+from app.infrastructure.database.models import (  # noqa: F401
+    AuditLogModel,
+    MembershipModel,
+    OrganizationModel,
+    ProjectModel,
+    RefreshTokenModel,
+    UserModel,
+    WorkspaceModel,
+)
 
 config = context.config
 

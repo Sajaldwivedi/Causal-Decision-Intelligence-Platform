@@ -100,6 +100,20 @@ class Settings(BaseSettings):
         description="Redis connection URL.",
     )
 
+    # --- Authentication (Phase 2) ------------------------------------------
+    jwt_secret_key: str = Field(
+        default="dev_jwt_secret_change_me_in_production",
+        description="Symmetric key for signing JWT access tokens.",
+    )
+    jwt_algorithm: str = Field(default="HS256")
+    jwt_access_token_expire_minutes: int = Field(default=15, ge=1, le=1440)
+    jwt_refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
+    refresh_token_cookie_name: str = Field(default="delphi_refresh_token")
+    auth_rate_limit: str = Field(
+        default="10/minute",
+        description="Rate limit string for auth endpoints (slowapi format).",
+    )
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: object) -> object:
@@ -121,6 +135,10 @@ class Settings(BaseSettings):
 
         if self.environment is Environment.PRODUCTION and self.debug:
             msg = "DELPHI_DEBUG must be false in production."
+            raise ValueError(msg)
+
+        if self.environment is Environment.PRODUCTION and self.jwt_secret_key.startswith("dev_jwt"):
+            msg = "Production JWT secret must be replaced with a strong random value."
             raise ValueError(msg)
 
         return self
