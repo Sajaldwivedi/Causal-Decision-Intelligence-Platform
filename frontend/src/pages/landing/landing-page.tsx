@@ -81,15 +81,13 @@ export function LandingPage() {
           className="mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           <Button asChild size="lg">
-            <Link to="/app">
-              Open the platform
+            <Link to="/register">
+              Get started
               <ArrowRight className="size-4" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href="https://github.com" target="_blank" rel="noreferrer">
-              Documentation
-            </a>
+            <Link to="/login">Sign in</Link>
           </Button>
         </motion.div>
       </section>

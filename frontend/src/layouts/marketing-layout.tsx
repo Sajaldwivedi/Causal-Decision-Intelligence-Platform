@@ -13,10 +13,13 @@ export function MarketingLayout() {
           <Link to="/" aria-label="Delphi home">
             <Brand />
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex items-center gap-2">
             <ThemeToggle />
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/login">Sign in</Link>
+            </Button>
             <Button asChild size="sm">
-              <Link to="/app">Open app</Link>
+              <Link to="/register">Get started</Link>
             </Button>
           </nav>
         </div>

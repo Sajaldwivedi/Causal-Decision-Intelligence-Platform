@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import { ProtectedRoute } from '@/app/routes/protected-route';
 import { AppRouteFallback } from '@/app/routes/route-fallback';
 import { AppLayout } from '@/layouts/app-layout';
 import { MarketingLayout } from '@/layouts/marketing-layout';
+import { LoginPage } from '@/pages/auth/login-page';
+import { RegisterPage } from '@/pages/auth/register-page';
 import { LandingPage } from '@/pages/landing/landing-page';
 import { NotFoundPage } from '@/pages/not-found/not-found-page';
 
@@ -14,15 +16,34 @@ const DashboardPage = lazy(() =>
   })),
 );
 
-/**
- * Application route table. App routes are lazy-loaded so future analytics modules
- * do not inflate the initial marketing bundle.
- */
+const OrganizationSelectorPage = lazy(() =>
+  import('@/pages/organizations/organization-selector-page').then((module) => ({
+    default: module.OrganizationSelectorPage,
+  })),
+);
+
+const WorkspaceDashboardPage = lazy(() =>
+  import('@/pages/workspaces/workspace-dashboard-page').then((module) => ({
+    default: module.WorkspaceDashboardPage,
+  })),
+);
+
+const ProjectDashboardPage = lazy(() =>
+  import('@/pages/projects/project-dashboard-page').then((module) => ({
+    default: module.ProjectDashboardPage,
+  })),
+);
+
+/** Application route table. App routes are lazy-loaded to keep the marketing bundle lean. */
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <MarketingLayout />,
-    children: [{ index: true, element: <LandingPage /> }],
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'register', element: <RegisterPage /> },
+    ],
   },
   {
     path: '/app',
@@ -31,8 +52,33 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
+          { index: true, element: <Navigate to="/app/organizations" replace /> },
           {
-            index: true,
+            path: 'organizations',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <OrganizationSelectorPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'workspaces',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <WorkspaceDashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'workspaces/:workspaceId/projects',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <ProjectDashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'overview',
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DashboardPage />
