@@ -1,15 +1,22 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 
+import { ProtectedRoute } from '@/app/routes/protected-route';
+import { AppRouteFallback } from '@/app/routes/route-fallback';
 import { AppLayout } from '@/layouts/app-layout';
 import { MarketingLayout } from '@/layouts/marketing-layout';
-import { DashboardPage } from '@/pages/dashboard/dashboard-page';
 import { LandingPage } from '@/pages/landing/landing-page';
 import { NotFoundPage } from '@/pages/not-found/not-found-page';
 
+const DashboardPage = lazy(() =>
+  import('@/pages/dashboard/dashboard-page').then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+
 /**
- * Application route table. Two shells: a public marketing layout and the
- * authenticated app layout. Feature routes will be added under `/app` as their
- * phases ship, keeping route definitions centralised and reviewable.
+ * Application route table. App routes are lazy-loaded so future analytics modules
+ * do not inflate the initial marketing bundle.
  */
 export const router = createBrowserRouter([
   {
@@ -19,8 +26,22 @@ export const router = createBrowserRouter([
   },
   {
     path: '/app',
-    element: <AppLayout />,
-    children: [{ index: true, element: <DashboardPage /> }],
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DashboardPage />
+              </Suspense>
+            ),
+          },
+        ],
+      },
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ]);

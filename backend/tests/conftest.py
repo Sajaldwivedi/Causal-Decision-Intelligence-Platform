@@ -10,11 +10,21 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Iterator
 
 import pytest
+from fastapi import APIRouter, FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.config import Environment, LogFormat, Settings
+from app.core.config import Environment, LogFormat, Settings, get_settings
 from app.main import create_app
+from app.shared.exceptions import BusinessValidationError, DelphiError, NotFoundError
 from tests.fakes import FakeHealthProbe
+
+
+@pytest.fixture(autouse=True)
+def _reset_settings_cache() -> Iterator[None]:
+    """Prevent cross-test pollution from the cached settings singleton."""
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 @pytest.fixture
@@ -22,14 +32,14 @@ def settings() -> Settings:
     """Deterministic settings for tests (no external services required)."""
     return Settings(
         environment=Environment.DEVELOPMENT,
-        debug=True,
+        debug=False,
         log_format=LogFormat.CONSOLE,
         cors_origins=[],
     )
 
 
 @pytest.fixture
-def app(settings: Settings) -> Iterator[object]:
+def app(settings: Settings) -> Iterator[FastAPI]:
     """A FastAPI app configured for testing.
 
     The lifespan is intentionally not run: infrastructure clients are lazy and
@@ -37,13 +47,37 @@ def app(settings: Settings) -> Iterator[object]:
     connections are opened.
     """
     application = create_app(settings)
+    _register_test_routes(application)
     yield application
 
 
+def _register_test_routes(app: FastAPI) -> None:
+    """Routes used only by tests to exercise error handling tiers."""
+    router = APIRouter(prefix="/__test__", tags=["test"])
+
+    @router.get("/not-found")
+    async def trigger_not_found() -> None:
+        raise NotFoundError("Resource missing")
+
+    @router.get("/business-validation")
+    async def trigger_business_validation() -> None:
+        raise BusinessValidationError("Invalid business rule")
+
+    @router.get("/unexpected")
+    async def trigger_unexpected() -> None:
+        raise RuntimeError("unexpected failure")
+
+    @router.get("/delphi-generic")
+    async def trigger_delphi_generic() -> None:
+        raise DelphiError("Something went wrong", code="custom_error", status_code=418)
+
+    app.include_router(router)
+
+
 @pytest.fixture
-async def client(app: object) -> AsyncIterator[AsyncClient]:
+async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     """Async HTTP client bound to the ASGI app."""
-    transport = ASGITransport(app=app)  # type: ignore[arg-type]
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
     async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
         yield http_client
 

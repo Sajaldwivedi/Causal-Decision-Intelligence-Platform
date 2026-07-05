@@ -1,43 +1,15 @@
-import {
-  BarChart3,
-  Database,
-  FlaskConical,
-  GitBranch,
-  LayoutDashboard,
-  Lightbulb,
-  Microscope,
-  Network,
-} from 'lucide-react';
-import type { ComponentType } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 
 import { Brand } from '@/components/brand';
 import { SystemStatus } from '@/components/system-status';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Button } from '@/components/ui/button';
+import { APP_NAV_ITEMS, type NavItem } from '@/config/navigation';
 import { cn } from '@/lib/utils';
 
-interface NavItem {
-  label: string;
-  to: string;
-  icon: ComponentType<{ className?: string }>;
-  /** Future modules are shown but disabled until their phase ships. */
-  enabled: boolean;
-}
-
-// Sidebar mirrors the platform roadmap. Only the Overview is active in the
-// foundation phase; the rest are intentional, visible placeholders.
-const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Overview', to: '/app', icon: LayoutDashboard, enabled: true },
-  { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: false },
-  { label: 'Profiling', to: '/app/profiling', icon: Microscope, enabled: false },
-  { label: 'Exploration', to: '/app/eda', icon: BarChart3, enabled: false },
-  { label: 'Causal Inference', to: '/app/causal', icon: Network, enabled: false },
-  { label: 'Simulation', to: '/app/simulation', icon: FlaskConical, enabled: false },
-  { label: 'Recommendations', to: '/app/recommendations', icon: Lightbulb, enabled: false },
-  { label: 'Reports', to: '/app/reports', icon: GitBranch, enabled: false },
-] as const;
-
-function SidebarItem({ item }: { item: NavItem }) {
+function SidebarItem({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const Icon = item.icon;
   const base = 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors';
 
@@ -61,6 +33,7 @@ function SidebarItem({ item }: { item: NavItem }) {
     <NavLink
       to={item.to}
       end
+      onClick={onNavigate}
       className={({ isActive }) =>
         cn(
           base,
@@ -76,8 +49,24 @@ function SidebarItem({ item }: { item: NavItem }) {
   );
 }
 
+function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav className="flex flex-col gap-1 p-3">
+      {APP_NAV_ITEMS.map((item) =>
+        onNavigate ? (
+          <SidebarItem key={item.label} item={item} onNavigate={onNavigate} />
+        ) : (
+          <SidebarItem key={item.label} item={item} />
+        ),
+      )}
+    </nav>
+  );
+}
+
 /** Authenticated application shell: persistent sidebar + top bar + content. */
 export function AppLayout() {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   return (
     <div className="bg-background flex min-h-dvh">
       <aside className="bg-sidebar border-sidebar-border hidden w-64 shrink-0 flex-col border-r md:flex">
@@ -86,22 +75,54 @@ export function AppLayout() {
             <Brand />
           </Link>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 p-3">
-          {NAV_ITEMS.map((item) => (
-            <SidebarItem key={item.label} item={item} />
-          ))}
-        </nav>
+        <SidebarNav />
         <div className="border-sidebar-border border-t p-4">
           <SystemStatus />
         </div>
       </aside>
 
+      {mobileNavOpen ? (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/40"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="bg-sidebar border-sidebar-border relative flex h-full w-72 max-w-[85vw] flex-col border-r shadow-xl">
+            <div className="border-sidebar-border flex h-14 items-center justify-between border-b px-4">
+              <Link to="/" aria-label="Delphi home" onClick={() => setMobileNavOpen(false)}>
+                <Brand />
+              </Link>
+              <Button variant="ghost" size="icon" onClick={() => setMobileNavOpen(false)}>
+                <X className="size-4" />
+              </Button>
+            </div>
+            <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
+            <div className="border-sidebar-border mt-auto border-t p-4">
+              <SystemStatus />
+            </div>
+          </aside>
+        </div>
+      ) : null}
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-border/60 bg-background/80 sticky top-0 z-30 flex h-14 items-center justify-between border-b px-6 backdrop-blur">
-          <h1 className="text-sm font-semibold tracking-tight">Workspace</h1>
+        <header className="border-border/60 bg-background/80 sticky top-0 z-30 flex h-14 items-center justify-between border-b px-4 backdrop-blur sm:px-6">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label="Open navigation"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              <Menu className="size-4" />
+            </Button>
+            <h1 className="text-sm font-semibold tracking-tight">Workspace</h1>
+          </div>
           <ThemeToggle />
         </header>
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

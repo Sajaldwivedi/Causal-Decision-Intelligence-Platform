@@ -47,3 +47,10 @@ async def test_inbound_request_id_is_echoed(client: AsyncClient) -> None:
     correlation_id = "test-correlation-123"
     response = await client.get("/health", headers={"X-Request-ID": correlation_id})
     assert response.headers.get("X-Request-ID") == correlation_id
+
+
+async def test_invalid_request_id_is_replaced(client: AsyncClient) -> None:
+    response = await client.get("/health", headers={"X-Request-ID": "bad id with spaces!"})
+    echoed = response.headers.get("X-Request-ID")
+    assert echoed is not None
+    assert echoed != "bad id with spaces!"

@@ -86,4 +86,6 @@ class RequestContextMiddleware:
     @staticmethod
     def _is_valid_request_id(value: str) -> bool:
         """Reject oversized or malformed correlation ids (log injection / DoS)."""
-        return len(value) <= REQUEST_ID_MAX_LENGTH and _REQUEST_ID_PATTERN.fullmatch(value) is not None
+        return (
+            len(value) <= REQUEST_ID_MAX_LENGTH and _REQUEST_ID_PATTERN.fullmatch(value) is not None
+        )

@@ -1,5 +1,5 @@
-import type { HealthStatus } from '@/services/api/endpoints/health';
-import { useHealthQuery } from '@/services/api/hooks/use-health';
+import type { HealthStatus } from '@/features/system';
+import { useHealthQuery } from '@/features/system';
 import { cn } from '@/lib/utils';
 
 interface StatusStyle {

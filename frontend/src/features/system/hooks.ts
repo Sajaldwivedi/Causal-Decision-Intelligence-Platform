@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getHealth, getVersion } from '@/services/api/endpoints/health';
+import { getHealth, getVersion } from '@/features/system/api/endpoints';
 
 /** Query keys are centralised so cache invalidation stays consistent. */
 export const systemKeys = {

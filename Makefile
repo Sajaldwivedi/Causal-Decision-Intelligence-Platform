@@ -45,7 +45,7 @@ hooks: ## Install git pre-commit hooks
 ## ----------------------------------------------------------------------------
 .PHONY: dev-backend
 dev-backend: ## Run the backend with autoreload
-	cd $(BACKEND_DIR) && uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+	cd $(BACKEND_DIR) && uv run uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000
 
 .PHONY: dev-frontend
 dev-frontend: ## Run the frontend dev server
@@ -71,11 +71,15 @@ format: ## Auto-format backend and frontend
 	cd $(FRONTEND_DIR) && npm run format
 
 .PHONY: test
-test: test-backend ## Run all test suites
+test: test-backend test-frontend ## Run all test suites
 
 .PHONY: test-backend
 test-backend: ## Run backend tests with coverage
 	cd $(BACKEND_DIR) && uv run pytest
+
+.PHONY: test-frontend
+test-frontend: ## Run frontend unit tests
+	cd $(FRONTEND_DIR) && npm run test
 
 ## ----------------------------------------------------------------------------
 ## Docker

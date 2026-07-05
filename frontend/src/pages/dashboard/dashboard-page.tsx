@@ -1,7 +1,7 @@
 import { CheckCircle2, Circle } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useHealthQuery, useVersionQuery } from '@/services/api/hooks/use-health';
+import { useHealthQuery, useVersionQuery } from '@/features/system';
 import { cn } from '@/lib/utils';
 
 const ROADMAP = [

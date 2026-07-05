@@ -17,35 +17,46 @@ interface BackendErrorEnvelope {
   error?: { code?: string; message?: string; request_id?: string };
 }
 
+const REQUEST_ID_HEADER = 'X-Request-ID';
+
+function createRequestId(): string {
+  return crypto.randomUUID();
+}
+
 /**
  * Thin, typed wrapper around `fetch`.
  *
- * Responsibilities: prefix the configured base URL, send/parse JSON, and
- * normalise backend error envelopes into a typed {@link ApiError}. Kept
- * framework-agnostic so it can be consumed by TanStack Query, tests, or scripts.
+ * Responsibilities: prefix the configured base URL, propagate correlation IDs,
+ * include credentials for future cookie/session auth, parse JSON, and normalise
+ * backend error envelopes into a typed {@link ApiError}.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const requestId = createRequestId();
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      [REQUEST_ID_HEADER]: requestId,
+      ...init?.headers,
+    },
     ...init,
   });
 
   if (!response.ok) {
     let code: string | undefined;
-    let requestId: string | undefined;
+    let requestIdFromServer: string | undefined;
     let message = `Request failed with status ${response.status}`;
     try {
       const body = (await response.json()) as BackendErrorEnvelope;
       code = body.error?.code;
-      requestId = body.error?.request_id;
+      requestIdFromServer = body.error?.request_id ?? response.headers.get(REQUEST_ID_HEADER) ?? undefined;
       message = body.error?.message ?? message;
     } catch {
-      // Non-JSON error body; keep the default message.
+      requestIdFromServer = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
     }
-    throw new ApiError(response.status, message, code, requestId);
+    throw new ApiError(response.status, message, code, requestIdFromServer ?? requestId);
   }
 
-  // 204 No Content and empty bodies resolve to undefined.
   if (response.status === 204) {
     return undefined as T;
   }

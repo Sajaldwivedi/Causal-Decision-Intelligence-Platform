@@ -27,10 +27,8 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Known weak defaults that must never reach production.
-_DEV_DATABASE_PASSWORD = "delphi_dev_password_change_me"
-_DEV_DATABASE_URL = (
-    f"postgresql+asyncpg://delphi:{_DEV_DATABASE_PASSWORD}@localhost:5432/delphi"
-)
+_DEV_DATABASE_PASSWORD = "delphi_dev_password_change_me"  # noqa: S105
+_DEV_DATABASE_URL = f"postgresql+asyncpg://delphi:{_DEV_DATABASE_PASSWORD}@localhost:5432/delphi"
 
 
 class Environment(StrEnum):

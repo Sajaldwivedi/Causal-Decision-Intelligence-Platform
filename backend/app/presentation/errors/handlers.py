@@ -19,7 +19,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.constants import REQUEST_ID_HEADER
 from app.core.logging import get_logger
 from app.presentation.errors.schemas import ErrorDetail, ErrorResponse
 from app.shared.exceptions import DelphiError
@@ -29,6 +28,11 @@ _logger = get_logger(__name__)
 
 def _request_id(request: Request) -> str | None:
     """Extract the correlation id attached by the request-context middleware."""
+    scope_state = request.scope.get("state")
+    if isinstance(scope_state, dict):
+        scope_value = scope_state.get("request_id")
+        if scope_value is not None:
+            return str(scope_value)
     value = getattr(request.state, "request_id", None)
     return str(value) if value is not None else None
 
@@ -50,10 +54,8 @@ def _envelope(
             request_id=_request_id(request),
         )
     )
-    headers: dict[str, str] = {}
-    if (rid := _request_id(request)) is not None:
-        headers[REQUEST_ID_HEADER] = rid
-    return JSONResponse(status_code=status_code, content=payload.model_dump(), headers=headers)
+    # Correlation id is echoed by RequestContextMiddleware; avoid duplicate headers.
+    return JSONResponse(status_code=status_code, content=payload.model_dump())
 
 
 async def _handle_delphi_error(request: Request, exc: DelphiError) -> JSONResponse:
