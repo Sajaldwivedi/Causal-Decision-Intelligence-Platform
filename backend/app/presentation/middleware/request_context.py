@@ -12,16 +12,18 @@ For every request this middleware:
 
 from __future__ import annotations
 
+import re
 import time
 from uuid import uuid4
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.constants import REQUEST_ID_HEADER, REQUEST_ID_LOG_KEY
+from app.core.constants import REQUEST_ID_HEADER, REQUEST_ID_LOG_KEY, REQUEST_ID_MAX_LENGTH
 from app.core.logging import bind_request_context, clear_request_context, get_logger
 
 _logger = get_logger("http.access")
 _HEADER_BYTES = REQUEST_ID_HEADER.lower().encode("latin-1")
+_REQUEST_ID_PATTERN = re.compile(r"^[\w\-]{1,128}$")
 
 
 class RequestContextMiddleware:
@@ -73,10 +75,15 @@ class RequestContextMiddleware:
 
     @staticmethod
     def _extract_or_create_id(scope: Scope) -> str:
-        """Return an inbound request id header value or a fresh UUID4."""
+        """Return a validated inbound request id or mint a fresh UUID4."""
         for name, value in scope.get("headers", []):
             if name == _HEADER_BYTES:
                 decoded: str = value.decode("latin-1").strip()
-                if decoded:
-                    return decoded
+                if decoded and RequestContextMiddleware._is_valid_request_id(decoded):
+                    return decoded[:REQUEST_ID_MAX_LENGTH]
         return str(uuid4())
+
+    @staticmethod
+    def _is_valid_request_id(value: str) -> bool:
+        """Reject oversized or malformed correlation ids (log injection / DoS)."""
+        return len(value) <= REQUEST_ID_MAX_LENGTH and _REQUEST_ID_PATTERN.fullmatch(value) is not None

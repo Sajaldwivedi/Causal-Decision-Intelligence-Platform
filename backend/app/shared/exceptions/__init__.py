@@ -7,17 +7,17 @@ responses (see ``app.presentation.errors``). Raising these instead of ad-hoc
 """
 
 from app.shared.exceptions.base import (
+    BusinessValidationError,
     ConflictError,
     DelphiError,
     NotFoundError,
     ServiceUnavailableError,
-    ValidationError,
 )
 
 __all__ = [
+    "BusinessValidationError",
     "ConflictError",
     "DelphiError",
     "NotFoundError",
     "ServiceUnavailableError",
-    "ValidationError",
 ]

@@ -45,7 +45,7 @@ class DelphiError(Exception):
         self.details = details or {}
 
 
-class ValidationError(DelphiError):
+class BusinessValidationError(DelphiError):
     """Input failed a business/validation rule."""
 
     code = "validation_error"

@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from app.core.constants import HEALTH_PROBE_TIMEOUT_SECONDS
 from app.core.logging import get_logger
 from app.domain.entities.health import ComponentHealth, HealthStatus, SystemHealth
-from app.domain.repositories.health_probe import HealthProbe
+from app.domain.ports.health_probe import HealthProbe
 
 _logger = get_logger(__name__)
 

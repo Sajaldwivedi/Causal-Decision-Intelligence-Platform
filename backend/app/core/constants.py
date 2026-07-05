@@ -17,3 +17,9 @@ REQUEST_ID_LOG_KEY: Final[str] = "request_id"
 
 # Default timeout (seconds) for datastore health probes.
 HEALTH_PROBE_TIMEOUT_SECONDS: Final[float] = 2.0
+
+# Generic client-facing message when a health probe fails (never expose internals).
+HEALTH_PROBE_FAILURE_DETAIL: Final[str] = "Dependency unavailable"
+
+# Maximum length for inbound correlation IDs.
+REQUEST_ID_MAX_LENGTH: Final[int] = 128

@@ -20,11 +20,17 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Repo root is two levels up from this file: backend/app/core/config.py
 _REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# Known weak defaults that must never reach production.
+_DEV_DATABASE_PASSWORD = "delphi_dev_password_change_me"
+_DEV_DATABASE_URL = (
+    f"postgresql+asyncpg://delphi:{_DEV_DATABASE_PASSWORD}@localhost:5432/delphi"
+)
 
 
 class Environment(StrEnum):
@@ -88,9 +94,7 @@ class Settings(BaseSettings):
 
     # --- Datastores ----------------------------------------------------------
     database_url: PostgresDsn = Field(
-        default=PostgresDsn(
-            "postgresql+asyncpg://delphi:delphi_dev_password_change_me@localhost:5432/delphi"
-        ),
+        default=PostgresDsn(_DEV_DATABASE_URL),
         description="Async SQLAlchemy DSN (postgresql+asyncpg://...).",
     )
     redis_url: RedisDsn = Field(
@@ -105,6 +109,23 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @model_validator(mode="after")
+    def _validate_production_safety(self) -> Settings:
+        """Reject known-weak configuration in non-development environments."""
+        if self.environment is Environment.DEVELOPMENT:
+            return self
+
+        url = self.database_url_str
+        if _DEV_DATABASE_PASSWORD in url or url == _DEV_DATABASE_URL:
+            msg = "Production database URL must not use development credentials."
+            raise ValueError(msg)
+
+        if self.environment is Environment.PRODUCTION and self.debug:
+            msg = "DELPHI_DEBUG must be false in production."
+            raise ValueError(msg)
+
+        return self
 
     @property
     def is_production(self) -> bool:

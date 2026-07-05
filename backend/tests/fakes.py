@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 
 from app.domain.entities.health import ComponentHealth, HealthStatus
-from app.domain.repositories.health_probe import HealthProbe
+from app.domain.ports.health_probe import HealthProbe
 
 
 class FakeHealthProbe(HealthProbe):

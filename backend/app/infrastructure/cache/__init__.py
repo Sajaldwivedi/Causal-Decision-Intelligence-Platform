@@ -6,6 +6,6 @@ later phases can add caching, rate limiting, or queues without re-plumbing.
 """
 
 from app.infrastructure.cache.health import RedisHealthProbe
-from app.infrastructure.cache.redis import RedisCache
+from app.infrastructure.cache.redis import RedisClient
 
-__all__ = ["RedisCache", "RedisHealthProbe"]
+__all__ = ["RedisClient", "RedisHealthProbe"]

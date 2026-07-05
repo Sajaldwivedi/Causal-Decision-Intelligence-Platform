@@ -1,10 +1,6 @@
-"""Repository/port interfaces — abstractions implemented by infrastructure.
+"""Persistence repository interfaces (ports).
 
-Following the Dependency Inversion Principle, the domain declares the contracts
-it needs (as ``abc.ABC`` interfaces) without knowing their implementation.
-Infrastructure provides concrete adapters; the composition root wires them in.
+Future ORM-backed repositories (users, workspaces, datasets, …) declare their
+contracts here as ``abc.ABC`` interfaces. Non-persistence ports such as health
+probes live under ``domain/ports/`` instead.
 """
-
-from app.domain.repositories.health_probe import HealthProbe
-
-__all__ = ["HealthProbe"]

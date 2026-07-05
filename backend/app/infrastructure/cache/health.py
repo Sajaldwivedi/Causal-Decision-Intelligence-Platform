@@ -10,9 +10,12 @@ import time
 
 from redis.asyncio import Redis
 
+from app.core.constants import HEALTH_PROBE_FAILURE_DETAIL
+from app.core.logging import get_logger
 from app.domain.entities.health import ComponentHealth, HealthStatus
-from app.domain.repositories.health_probe import HealthProbe
+from app.domain.ports.health_probe import HealthProbe
 
+_logger = get_logger(__name__)
 _COMPONENT_NAME = "redis"
 
 
@@ -31,10 +34,16 @@ class RedisHealthProbe(HealthProbe):
         try:
             await self._client.ping()
         except Exception as exc:  # report failures, never raise from a probe
+            _logger.warning(
+                "health_probe_failed",
+                component=self.component_name,
+                error=str(exc),
+                error_type=type(exc).__name__,
+            )
             return ComponentHealth(
                 name=self.component_name,
                 status=HealthStatus.UNHEALTHY,
-                detail=f"{type(exc).__name__}: {exc}",
+                detail=HEALTH_PROBE_FAILURE_DETAIL,
             )
         latency_ms = (time.perf_counter() - start) * 1000
         return ComponentHealth(

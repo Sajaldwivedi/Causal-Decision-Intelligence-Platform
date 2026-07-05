@@ -1,8 +1,8 @@
-"""Redis client lifecycle.
+"""Redis connection lifecycle.
 
 Wraps a single ``redis.asyncio`` connection pool created at startup and closed
-at shutdown. Exposed as a class so future caching helpers can hang off the same
-managed client rather than opening ad-hoc connections.
+at shutdown. Named ``RedisClient`` (not ``RedisCache``) because caching is not
+implemented yet — the name reflects what it actually does today.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from app.core.logging import get_logger
 _logger = get_logger(__name__)
 
 
-class RedisCache:
+class RedisClient:
     """Owns the async Redis client / connection pool for the process."""
 
     def __init__(self, settings: Settings) -> None:

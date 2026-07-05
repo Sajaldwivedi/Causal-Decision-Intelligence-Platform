@@ -4,6 +4,8 @@ Builds the FastAPI application via a factory (``create_app``) so tests can
 construct isolated instances. Infrastructure with a lifecycle (database engine,
 Redis client) is created on startup and disposed on shutdown using the ASGI
 lifespan protocol, and stored on ``app.state`` for the DI providers to read.
+
+Run with: ``uvicorn app.main:create_app --factory``
 """
 
 from __future__ import annotations
@@ -17,14 +19,18 @@ from starlette.middleware.cors import CORSMiddleware
 from app import __version__
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
-from app.infrastructure.cache import RedisCache
+from app.infrastructure.cache import RedisClient
 from app.infrastructure.database import Database
 from app.presentation.api.routers import system_router
 from app.presentation.api.v1 import api_v1_router
 from app.presentation.errors import register_exception_handlers
-from app.presentation.middleware import RequestContextMiddleware
+from app.presentation.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
 
 _logger = get_logger(__name__)
+
+# Explicit CORS allowlists — never use wildcard methods/headers with credentials.
+_CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+_CORS_HEADERS = ["Authorization", "Content-Type", "X-Request-ID"]
 
 
 @asynccontextmanager
@@ -34,7 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     _logger.info("application_startup", environment=settings.environment.value)
 
     database = Database(settings)
-    redis = RedisCache(settings)
+    redis = RedisClient(settings)
     app.state.database = database
     app.state.redis = redis
 
@@ -55,13 +61,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description="AI-Powered Decision Intelligence Platform",
-        # Interactive docs are exposed only outside production.
         docs_url="/docs" if settings.debug else None,
         redoc_url="/redoc" if settings.debug else None,
         openapi_url="/openapi.json" if settings.debug else None,
         lifespan=lifespan,
     )
-    # Make settings available to the lifespan and DI providers.
     app.state.settings = settings
 
     _configure_middleware(app, settings)
@@ -78,10 +82,10 @@ def _configure_middleware(app: FastAPI, settings: Settings) -> None:
             CORSMiddleware,
             allow_origins=settings.cors_origins,
             allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_methods=_CORS_METHODS,
+            allow_headers=_CORS_HEADERS,
         )
-    # Request-context runs outermost so every response carries a correlation id.
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
 
@@ -89,7 +93,3 @@ def _register_routers(app: FastAPI, settings: Settings) -> None:
     """Mount operational (root) and versioned routers."""
     app.include_router(system_router)
     app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
-
-
-# ASGI application object used by uvicorn: `uvicorn app.main:app`.
-app = create_app()
