@@ -1,7 +1,7 @@
 # Roadmap
 
-Delphi is built in sequenced phases. Each phase is shippable and builds on the previous one's
-architecture. **Phase 1 (this repository) is complete.** No analytics exist yet — by design.
+> **Phase 1 (engineering foundation) and Phase 2 (identity & tenancy) are complete.**
+> **Phase 3 (dataset ingestion & lifecycle) is complete.** Profiling and analytics modules follow in later phases.
 
 ## Phase 1 — Engineering foundation ✅
 
@@ -13,19 +13,20 @@ architecture. **Phase 1 (this repository) is complete.** No analytics exist yet 
 - Ruff, Black, MyPy, Pytest, ESLint, Prettier, Vitest, pre-commit
 - Documentation
 
-## Phase 2 — Identity & workspaces
+## Phase 2 — Identity & workspaces ✅
 
-- Authentication (sessions/JWT), users, roles
-- Workspace management and membership
-- First real ORM models + Alembic migrations
+- Authentication (JWT + refresh rotation), users, RBAC roles
+- Organization / workspace / project hierarchy with multi-tenant isolation
+- ORM models + Alembic migrations
 
-## Phase 3 — Data ingestion & profiling
+## Phase 3 — Data ingestion & lifecycle ✅
 
-- Dataset upload and storage
-- Automated data profiling (types, distributions, missingness, cardinality)
-- DuckDB/Polars-backed columnar processing
+- Versioned datasets (CSV, XLSX, Parquet) with schema inference and previews
+- Storage abstraction (`LocalStorageProvider`; cloud-ready port)
+- Polars-backed profiling pipeline; upload jobs for future async processing
+- Dataset management UI with drag-and-drop upload and toast notifications
 
-## Phase 4 — Exploration & statistics
+## Phase 4 — Exploration & profiling (next)
 
 - Exploratory data analysis
 - Descriptive & inferential statistics (hypothesis tests, correlations, effect sizes)

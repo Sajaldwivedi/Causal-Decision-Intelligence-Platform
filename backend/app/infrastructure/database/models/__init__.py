@@ -1,5 +1,12 @@
 """SQLAlchemy ORM models — import all models here for Alembic autogenerate."""
 
+from app.infrastructure.database.models.dataset import DatasetModel
+from app.infrastructure.database.models.dataset_file import DatasetFileModel
+from app.infrastructure.database.models.dataset_statistics import DatasetStatisticsModel
+from app.infrastructure.database.models.dataset_version import DatasetVersionModel
+from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
+from app.infrastructure.database.models.upload_job import UploadJobModel
+from app.infrastructure.database.models.validation_report import ValidationReportModel
 from app.infrastructure.database.models.audit_log import AuditLogModel
 from app.infrastructure.database.models.membership import MembershipModel
 from app.infrastructure.database.models.organization import OrganizationModel
@@ -10,10 +17,17 @@ from app.infrastructure.database.models.workspace import WorkspaceModel
 
 __all__ = [
     "AuditLogModel",
+    "DatasetFileModel",
+    "DatasetModel",
+    "DatasetStatisticsModel",
+    "DatasetVersionModel",
     "MembershipModel",
     "OrganizationModel",
     "ProjectModel",
     "RefreshTokenModel",
+    "SchemaSnapshotModel",
+    "UploadJobModel",
     "UserModel",
+    "ValidationReportModel",
     "WorkspaceModel",
 ]

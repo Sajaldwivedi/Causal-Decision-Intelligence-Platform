@@ -34,6 +34,24 @@ const ProjectDashboardPage = lazy(() =>
   })),
 );
 
+const DatasetListPage = lazy(() =>
+  import('@/pages/datasets/dataset-list-page').then((module) => ({
+    default: module.DatasetListPage,
+  })),
+);
+
+const DatasetUploadPage = lazy(() =>
+  import('@/pages/datasets/dataset-upload-page').then((module) => ({
+    default: module.DatasetUploadPage,
+  })),
+);
+
+const DatasetDetailPage = lazy(() =>
+  import('@/pages/datasets/dataset-detail-page').then((module) => ({
+    default: module.DatasetDetailPage,
+  })),
+);
+
 /** Application route table. App routes are lazy-loaded to keep the marketing bundle lean. */
 export const router = createBrowserRouter([
   {
@@ -74,6 +92,30 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <ProjectDashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetListPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/upload',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetDetailPage />
               </Suspense>
             ),
           },

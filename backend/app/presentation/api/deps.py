@@ -18,7 +18,8 @@ from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.authorization.authorization_service import AuthorizationService
-from app.application.services.system_info_service import SystemInfoService
+from app.application.services.datasets.file_validator import UploadFileValidator
+from app.application.services.datasets.ingestion_pipeline import DatasetIngestionPipeline
 from app.application.use_cases.auth import (
     GetCurrentUserUseCase,
     LoginUserUseCase,
@@ -26,7 +27,7 @@ from app.application.use_cases.auth import (
     RefreshAccessTokenUseCase,
     RegisterUserUseCase,
 )
-from app.application.use_cases.check_system_health import CheckSystemHealthUseCase
+from app.application.services.system_info_service import SystemInfoService
 from app.application.use_cases.tenancy import (
     CreateOrganizationUseCase,
     CreateProjectUseCase,
@@ -35,8 +36,26 @@ from app.application.use_cases.tenancy import (
     ListProjectsUseCase,
     ListWorkspacesUseCase,
 )
+from app.application.use_cases.check_system_health import CheckSystemHealthUseCase
+from app.application.use_cases.datasets import (
+    DeleteDatasetUseCase,
+    GetDatasetPreviewUseCase,
+    GetDatasetUseCase,
+    ListDatasetVersionsUseCase,
+    ListDatasetsUseCase,
+    UploadDatasetUseCase,
+    UploadDatasetVersionUseCase,
+)
 from app.core.config import Settings
 from app.domain.ports.health_probe import HealthProbe
+from app.domain.ports.storage_provider import StorageProvider
+from app.domain.repositories.dataset_file_repository import DatasetFileRepository
+from app.domain.repositories.dataset_repository import DatasetRepository
+from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
+from app.domain.repositories.dataset_version_repository import DatasetVersionRepository
+from app.domain.repositories.schema_snapshot_repository import SchemaSnapshotRepository
+from app.domain.repositories.upload_job_repository import UploadJobRepository
+from app.domain.repositories.validation_report_repository import ValidationReportRepository
 from app.domain.repositories.audit_log_repository import AuditLogRepository
 from app.domain.repositories.membership_repository import MembershipRepository
 from app.domain.repositories.organization_repository import OrganizationRepository
@@ -47,6 +66,15 @@ from app.domain.repositories.workspace_repository import WorkspaceRepository
 from app.domain.value_objects.tenant import TenantContext
 from app.infrastructure.cache import RedisClient, RedisHealthProbe
 from app.infrastructure.database import Database, DatabaseHealthProbe
+from app.infrastructure.database.repositories.dataset_repositories import (
+    SqlAlchemyDatasetFileRepository,
+    SqlAlchemyDatasetRepository,
+    SqlAlchemyDatasetStatisticsRepository,
+    SqlAlchemyDatasetVersionRepository,
+    SqlAlchemySchemaSnapshotRepository,
+    SqlAlchemyUploadJobRepository,
+    SqlAlchemyValidationReportRepository,
+)
 from app.infrastructure.database.repositories.identity_repositories import (
     SqlAlchemyAuditLogRepository,
     SqlAlchemyMembershipRepository,
@@ -57,7 +85,9 @@ from app.infrastructure.database.repositories.identity_repositories import (
     SqlAlchemyWorkspaceRepository,
 )
 from app.infrastructure.database.session import session_scope
+from app.infrastructure.processing.tabular_processor import TabularProcessor
 from app.infrastructure.security.jwt_service import JwtService
+from app.infrastructure.storage import LocalStorageProvider
 from app.infrastructure.security.password_service import PasswordService
 from app.infrastructure.security.refresh_token_service import RefreshTokenService
 from app.shared.exceptions import AuthenticationError, BusinessValidationError, ForbiddenError
@@ -352,3 +382,195 @@ CreateWorkspaceDep = Annotated[CreateWorkspaceUseCase, Depends(get_create_worksp
 ListWorkspacesDep = Annotated[ListWorkspacesUseCase, Depends(get_list_workspaces_use_case)]
 CreateProjectDep = Annotated[CreateProjectUseCase, Depends(get_create_project_use_case)]
 ListProjectsDep = Annotated[ListProjectsUseCase, Depends(get_list_projects_use_case)]
+
+
+# --- Dataset repositories ----------------------------------------------------
+
+
+def get_dataset_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DatasetRepository:
+    return SqlAlchemyDatasetRepository(session)
+
+
+def get_dataset_version_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DatasetVersionRepository:
+    return SqlAlchemyDatasetVersionRepository(session)
+
+
+def get_dataset_file_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DatasetFileRepository:
+    return SqlAlchemyDatasetFileRepository(session)
+
+
+def get_upload_job_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> UploadJobRepository:
+    return SqlAlchemyUploadJobRepository(session)
+
+
+def get_schema_snapshot_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SchemaSnapshotRepository:
+    return SqlAlchemySchemaSnapshotRepository(session)
+
+
+def get_validation_report_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ValidationReportRepository:
+    return SqlAlchemyValidationReportRepository(session)
+
+
+def get_dataset_statistics_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DatasetStatisticsRepository:
+    return SqlAlchemyDatasetStatisticsRepository(session)
+
+
+def get_storage_provider(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> StorageProvider:
+    return LocalStorageProvider(settings)
+
+
+def get_upload_file_validator(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> UploadFileValidator:
+    return UploadFileValidator(settings)
+
+
+def get_tabular_processor(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> TabularProcessor:
+    return TabularProcessor(settings)
+
+
+def get_dataset_ingestion_pipeline(
+    settings: Annotated[Settings, Depends(get_settings)],
+    storage: Annotated[StorageProvider, Depends(get_storage_provider)],
+    validator: Annotated[UploadFileValidator, Depends(get_upload_file_validator)],
+    processor: Annotated[TabularProcessor, Depends(get_tabular_processor)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    files: Annotated[DatasetFileRepository, Depends(get_dataset_file_repository)],
+    jobs: Annotated[UploadJobRepository, Depends(get_upload_job_repository)],
+    schemas: Annotated[SchemaSnapshotRepository, Depends(get_schema_snapshot_repository)],
+    validations: Annotated[ValidationReportRepository, Depends(get_validation_report_repository)],
+    statistics: Annotated[DatasetStatisticsRepository, Depends(get_dataset_statistics_repository)],
+    audit_logs: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> DatasetIngestionPipeline:
+    return DatasetIngestionPipeline(
+        settings,
+        storage,
+        validator,
+        processor,
+        datasets,
+        versions,
+        files,
+        jobs,
+        schemas,
+        validations,
+        statistics,
+        audit_logs,
+    )
+
+
+def get_upload_dataset_use_case(
+    pipeline: Annotated[DatasetIngestionPipeline, Depends(get_dataset_ingestion_pipeline)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> UploadDatasetUseCase:
+    return UploadDatasetUseCase(pipeline, projects, workspaces, authorization)
+
+
+def get_upload_dataset_version_use_case(
+    pipeline: Annotated[DatasetIngestionPipeline, Depends(get_dataset_ingestion_pipeline)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> UploadDatasetVersionUseCase:
+    return UploadDatasetVersionUseCase(
+        pipeline, datasets, projects, workspaces, authorization
+    )
+
+
+def get_list_datasets_use_case(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListDatasetsUseCase:
+    return ListDatasetsUseCase(datasets, versions, projects, workspaces, authorization)
+
+
+def get_get_dataset_use_case(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetUseCase:
+    return GetDatasetUseCase(datasets, versions, projects, workspaces, authorization)
+
+
+def get_list_dataset_versions_use_case(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListDatasetVersionsUseCase:
+    return ListDatasetVersionsUseCase(
+        datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_preview_use_case(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    schemas: Annotated[SchemaSnapshotRepository, Depends(get_schema_snapshot_repository)],
+    validations: Annotated[ValidationReportRepository, Depends(get_validation_report_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> GetDatasetPreviewUseCase:
+    return GetDatasetPreviewUseCase(
+        datasets,
+        versions,
+        schemas,
+        validations,
+        projects,
+        workspaces,
+        authorization,
+        settings,
+    )
+
+
+def get_delete_dataset_use_case(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> DeleteDatasetUseCase:
+    return DeleteDatasetUseCase(datasets, projects, workspaces, authorization)
+
+
+UploadDatasetDep = Annotated[UploadDatasetUseCase, Depends(get_upload_dataset_use_case)]
+UploadDatasetVersionDep = Annotated[
+    UploadDatasetVersionUseCase, Depends(get_upload_dataset_version_use_case)
+]
+ListDatasetsDep = Annotated[ListDatasetsUseCase, Depends(get_list_datasets_use_case)]
+GetDatasetDep = Annotated[GetDatasetUseCase, Depends(get_get_dataset_use_case)]
+ListDatasetVersionsDep = Annotated[
+    ListDatasetVersionsUseCase, Depends(get_list_dataset_versions_use_case)
+]
+GetDatasetPreviewDep = Annotated[
+    GetDatasetPreviewUseCase, Depends(get_get_dataset_preview_use_case)
+]
+DeleteDatasetDep = Annotated[DeleteDatasetUseCase, Depends(get_delete_dataset_use_case)]

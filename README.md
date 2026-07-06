@@ -16,9 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 2 — Identity & Tenancy.** The platform now supports user registration,
-> JWT authentication with refresh-token rotation, organization/workspace/project hierarchy,
-> RBAC foundations, and multi-tenant data ownership. Analytics modules are not implemented yet.
+> **Status: Phase 3 — Dataset Ingestion & Lifecycle.** Users can upload versioned CSV, Excel, and Parquet datasets with schema inference, previews, and multi-tenant authorization. Analytics modules build on DatasetVersion references next.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -135,6 +133,7 @@ make lint && make test          # backend + frontend gates
 
 - [Architecture overview](docs/architecture.md)
 - [Identity & tenancy (Phase 2)](docs/identity-and-tenancy.md)
+- [Datasets & ingestion (Phase 3)](docs/datasets.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

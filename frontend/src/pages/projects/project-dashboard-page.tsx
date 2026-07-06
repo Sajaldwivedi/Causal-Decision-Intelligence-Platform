@@ -67,7 +67,9 @@ export function ProjectDashboardPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground text-xs">Analytics modules arrive in Phase 3+.</p>
+              <Button asChild variant="outline" size="sm">
+                <Link to={`/app/datasets?project_id=${project.id}`}>Manage datasets</Link>
+              </Button>
             </CardContent>
           </Card>
         ))}

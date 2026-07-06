@@ -9,6 +9,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from app.presentation.api.v1.routers.auth import router as auth_router
+from app.presentation.api.v1.routers.datasets import router as datasets_router
 from app.presentation.api.v1.routers.health import router as health_router
 from app.presentation.api.v1.routers.meta import router as meta_router
 from app.presentation.api.v1.routers.organizations import router as organizations_router
@@ -22,3 +23,4 @@ api_v1_router.include_router(auth_router)
 api_v1_router.include_router(organizations_router)
 api_v1_router.include_router(workspaces_router)
 api_v1_router.include_router(projects_router)
+api_v1_router.include_router(datasets_router)

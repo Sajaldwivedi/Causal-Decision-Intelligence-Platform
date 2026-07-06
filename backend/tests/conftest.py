@@ -19,6 +19,7 @@ from app.presentation.api import deps
 from app.shared.exceptions import BusinessValidationError, DelphiError, NotFoundError
 from tests.fakes import FakeHealthProbe
 from tests.identity_fakes import InMemoryIdentityStore
+from tests.dataset_fakes import InMemoryDatasetStore
 
 
 @pytest.fixture(autouse=True)
@@ -106,6 +107,52 @@ def identity_app(app: FastAPI, identity_store: InMemoryIdentityStore) -> FastAPI
 @pytest.fixture
 async def identity_client(identity_app: FastAPI) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=identity_app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
+        yield http_client
+
+
+@pytest.fixture
+def dataset_store() -> InMemoryDatasetStore:
+    return InMemoryDatasetStore()
+
+
+@pytest.fixture
+def dataset_app(
+    identity_app: FastAPI,
+    dataset_store: InMemoryDatasetStore,
+    settings: Settings,
+    tmp_path,
+) -> FastAPI:
+    """App with in-memory identity and dataset repositories (no database required)."""
+    test_settings = settings.model_copy(update={"storage_base_path": tmp_path / "storage"})
+    identity_app.dependency_overrides[deps.get_settings] = lambda: test_settings
+    identity_app.dependency_overrides[deps.get_dataset_repository] = (
+        lambda: dataset_store.dataset_repo()
+    )
+    identity_app.dependency_overrides[deps.get_dataset_version_repository] = (
+        lambda: dataset_store.version_repo()
+    )
+    identity_app.dependency_overrides[deps.get_dataset_file_repository] = (
+        lambda: dataset_store.file_repo()
+    )
+    identity_app.dependency_overrides[deps.get_upload_job_repository] = (
+        lambda: dataset_store.job_repo()
+    )
+    identity_app.dependency_overrides[deps.get_schema_snapshot_repository] = (
+        lambda: dataset_store.schema_repo()
+    )
+    identity_app.dependency_overrides[deps.get_validation_report_repository] = (
+        lambda: dataset_store.validation_repo()
+    )
+    identity_app.dependency_overrides[deps.get_dataset_statistics_repository] = (
+        lambda: dataset_store.statistics_repo()
+    )
+    return identity_app
+
+
+@pytest.fixture
+async def dataset_client(dataset_app: FastAPI) -> AsyncIterator[AsyncClient]:
+    transport = ASGITransport(app=dataset_app, raise_app_exceptions=False)
     async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
         yield http_client
 

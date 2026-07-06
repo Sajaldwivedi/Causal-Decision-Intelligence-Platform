@@ -23,7 +23,7 @@ export interface NavItem {
 /** Sidebar navigation mirrors the platform roadmap. */
 export const APP_NAV_ITEMS: readonly NavItem[] = [
   { label: 'Overview', to: '/app', icon: LayoutDashboard, enabled: true, feature: 'overview' },
-  { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: false, feature: 'datasets' },
+  { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: true, feature: 'datasets' },
   { label: 'Profiling', to: '/app/profiling', icon: Microscope, enabled: false, feature: 'profiling' },
   { label: 'Exploration', to: '/app/eda', icon: BarChart3, enabled: false, feature: 'eda' },
   { label: 'Causal Inference', to: '/app/causal', icon: Network, enabled: false, feature: 'causal' },

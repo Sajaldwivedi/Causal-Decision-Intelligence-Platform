@@ -26,6 +26,10 @@ typed settings classes (Pydantic on the backend). The canonical template is
 | `DELPHI_JWT_REFRESH_TOKEN_EXPIRE_DAYS` | `7` | Refresh token lifetime. |
 | `DELPHI_REFRESH_TOKEN_COOKIE_NAME` | `delphi_refresh_token` | httpOnly cookie name for refresh tokens. |
 | `DELPHI_AUTH_RATE_LIMIT` | `10/minute` | SlowAPI rate limit for auth endpoints. |
+| `DELPHI_STORAGE_BASE_PATH` | `./data/storage` | Root directory for uploaded dataset blobs (local provider). |
+| `DELPHI_MAX_UPLOAD_SIZE_BYTES` | `104857600` | Maximum upload size (100 MiB default). |
+| `DELPHI_PREVIEW_ROW_LIMIT` | `50` | Rows returned by the preview API. |
+| `DELPHI_PREVIEW_SAMPLE_ROWS` | `10000` | Max rows scanned during schema inference. |
 
 ### PostgreSQL (consumed by docker-compose)
 

@@ -142,7 +142,7 @@ Phase 2 establishes the multi-tenant ownership model every future module inherit
 ### Entity hierarchy
 
 ```
-User ──▶ Membership ──▶ Organization ──▶ Workspace ──▶ Project ──▶ (future datasets)
+User ──▶ Membership ──▶ Organization ──▶ Workspace ──▶ Project ──▶ Dataset ──▶ DatasetVersion
 ```
 
 | Entity | Purpose |
@@ -151,7 +151,7 @@ User ──▶ Membership ──▶ Organization ──▶ Workspace ──▶ P
 | **Membership** | Links a user to an organization with a role |
 | **Organization** | Top-level tenant boundary (billing, isolation) |
 | **Workspace** | Collaboration partition within an org |
-| **Project** | Unit of analytical work; future datasets attach here |
+| **Project** | Unit of analytical work; datasets attach here |
 | **RefreshToken** | Hashed, rotatable session continuity with reuse detection |
 | **AuditLog** | Append-only security event trail |
 
@@ -193,6 +193,30 @@ scattered in routers.
 | GET/POST | `/api/v1/organizations` | Bearer |
 | GET/POST | `/api/v1/workspaces` | Bearer + `X-Organization-ID` |
 | GET/POST | `/api/v1/projects` | Bearer + `X-Organization-ID` |
+
+## Phase 3 — Dataset ingestion & lifecycle
+
+Phase 3 introduces versioned tabular datasets scoped to projects. See
+[docs/datasets.md](datasets.md) for the ERD, upload pipeline, storage layout, and API reference.
+
+### Design highlights
+
+- **DatasetVersion as analysis anchor** — future modules reference immutable version IDs.
+- **StorageProvider port** — `LocalStorageProvider` today; S3/Azure/GCS without changing use-cases.
+- **Polars profiling** — schema inference and preview sampling without loading full files.
+- **UploadJob** — sync uploads today; same model supports async workers later.
+
+### Dataset API endpoints (v1)
+
+| Method | Path | Auth |
+|--------|------|------|
+| POST | `/api/v1/datasets/upload` | Bearer + org + `dataset:create` |
+| GET | `/api/v1/datasets?project_id=` | Bearer + org + `dataset:read` |
+| GET | `/api/v1/datasets/{id}` | Bearer + org + `dataset:read` |
+| GET | `/api/v1/datasets/{id}/versions` | Bearer + org + `dataset:read` |
+| GET | `/api/v1/datasets/{id}/preview` | Bearer + org + `dataset:read` |
+| DELETE | `/api/v1/datasets/{id}` | Bearer + org + `dataset:delete` |
+| POST | `/api/v1/datasets/{id}/new-version` | Bearer + org + `dataset:update` |
 
 All success responses use `{ "data": … }`. Run migrations before first use:
 
