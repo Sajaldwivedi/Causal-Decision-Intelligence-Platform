@@ -23,12 +23,12 @@ authors = [{ name = "Delphi Engineering" }]
 dependencies = [
     # --- Web framework & server ---------------------------------------------
     "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.34.0",
+    "uvicorn[standard]>=0.50.2",
     # --- Configuration & validation -----------------------------------------
     "pydantic>=2.9.0",
     "pydantic-settings>=2.5.0",
     # --- Persistence ---------------------------------------------------------
-    "sqlalchemy[asyncio]>=2.0.36",
+    "sqlalchemy[asyncio]>=2.0.51",
     "asyncpg>=0.30.0",
     "alembic>=1.14.0",
     # --- Cache / key-value ---------------------------------------------------
@@ -52,7 +52,7 @@ dependencies = [
 analytics = [
     "polars>=1.12.0",
     "duckdb>=1.1.0",
-    "numpy>=2.1.0",
+    "numpy>=2.5.1",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
 ]
