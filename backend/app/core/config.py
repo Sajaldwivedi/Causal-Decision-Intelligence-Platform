@@ -114,6 +114,23 @@ class Settings(BaseSettings):
         description="Rate limit string for auth endpoints (slowapi format).",
     )
 
+    # --- Dataset storage (Phase 3) -------------------------------------------
+    storage_base_path: Path = Field(
+        default=_REPO_ROOT / "data" / "storage",
+        description="Root directory for dataset blob storage (local adapter).",
+    )
+    max_upload_size_bytes: int = Field(
+        default=104_857_600,
+        ge=1,
+        description="Maximum upload size in bytes (default 100 MiB).",
+    )
+    preview_row_limit: int = Field(default=50, ge=1, le=500)
+    preview_sample_rows: int = Field(
+        default=10_000,
+        ge=100,
+        description="Max rows scanned for schema inference (streaming cap).",
+    )
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: object) -> object:
