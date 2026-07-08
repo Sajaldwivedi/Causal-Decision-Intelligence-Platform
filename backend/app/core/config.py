@@ -131,6 +131,46 @@ class Settings(BaseSettings):
         description="Max rows scanned for schema inference (streaming cap).",
     )
 
+    # --- Data intelligence (Phase 4) -----------------------------------------
+    intelligence_sample_rows: int = Field(
+        default=100_000,
+        ge=1_000,
+        description="Max rows sampled for intelligence profiling.",
+    )
+    intelligence_correlation_max_columns: int = Field(
+        default=30,
+        ge=2,
+        le=100,
+        description="Max numeric columns in correlation matrix.",
+    )
+    outlier_zscore_threshold: float = Field(
+        default=3.0,
+        ge=2.0,
+        le=5.0,
+        description="Z-score threshold for outlier flagging.",
+    )
+
+    @property
+    def quality_score_weights(self) -> dict[str, float]:
+        return {
+            "completeness": 0.25,
+            "uniqueness": 0.15,
+            "consistency": 0.20,
+            "validity": 0.20,
+            "integrity": 0.20,
+        }
+
+    @property
+    def health_score_weights(self) -> dict[str, float]:
+        return {
+            "data_quality": 0.30,
+            "missingness": 0.20,
+            "outliers": 0.15,
+            "column_usability": 0.15,
+            "distributions": 0.10,
+            "cardinality": 0.10,
+        }
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: object) -> object:
