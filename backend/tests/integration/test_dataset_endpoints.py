@@ -103,6 +103,43 @@ async def test_dataset_upload_list_preview_and_version(dataset_client: AsyncClie
 
 
 @pytest.mark.asyncio
+async def test_dataset_intelligence_analyze_and_summary(dataset_client: AsyncClient) -> None:
+    access_token, org_id, project_id = await _bootstrap_project(dataset_client)
+    headers = {"Authorization": f"Bearer {access_token}", "X-Organization-ID": org_id}
+
+    upload = await dataset_client.post(
+        "/api/v1/datasets/upload",
+        headers=headers,
+        data={"project_id": project_id, "name": "Intel"},
+        files={"file": ("intel.csv", _SAMPLE_CSV, "text/csv")},
+    )
+    dataset_id = upload.json()["data"]["dataset"]["id"]
+
+    analyze = await dataset_client.post(
+        f"/api/v1/datasets/{dataset_id}/intelligence/analyze",
+        headers=headers,
+    )
+    assert analyze.status_code == 201
+    assert analyze.json()["data"]["quality_score"] is not None
+
+    summary = await dataset_client.get(
+        f"/api/v1/datasets/{dataset_id}/summary",
+        headers=headers,
+    )
+    assert summary.status_code == 200
+    assert summary.json()["data"]["quality_score"] is not None
+
+    intelligence = await dataset_client.get(
+        f"/api/v1/datasets/{dataset_id}/intelligence",
+        headers=headers,
+    )
+    assert intelligence.status_code == 200
+    body = intelligence.json()["data"]
+    assert "columns" in body
+    assert "data_quality" in body
+
+
+@pytest.mark.asyncio
 async def test_dataset_upload_requires_auth(dataset_client: AsyncClient) -> None:
     response = await dataset_client.post(
         "/api/v1/datasets/upload",

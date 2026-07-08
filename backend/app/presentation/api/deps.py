@@ -61,6 +61,7 @@ from app.application.use_cases.intelligence import (
 from app.core.config import Settings
 from app.domain.ports.health_probe import HealthProbe
 from app.domain.ports.storage_provider import StorageProvider
+from app.domain.repositories.dataset_file_repository import DatasetFileRepository
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
@@ -467,7 +468,7 @@ def get_dataset_ingestion_pipeline(
     processor: Annotated[TabularProcessor, Depends(get_tabular_processor)],
     datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
     versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
-    files: Annotated[DatasetFileRepository, Depends(get_dataset_file_repository)],
+    file_repo: Annotated[DatasetFileRepository, Depends(get_dataset_file_repository)],
     jobs: Annotated[UploadJobRepository, Depends(get_upload_job_repository)],
     schemas: Annotated[SchemaSnapshotRepository, Depends(get_schema_snapshot_repository)],
     validations: Annotated[ValidationReportRepository, Depends(get_validation_report_repository)],
@@ -481,7 +482,7 @@ def get_dataset_ingestion_pipeline(
         processor,
         datasets,
         versions,
-        files,
+        file_repo,
         jobs,
         schemas,
         validations,

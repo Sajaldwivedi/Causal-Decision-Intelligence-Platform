@@ -7,6 +7,7 @@ from dataclasses import replace
 from uuid import UUID, uuid4
 
 from app.domain.entities.dataset import Dataset
+from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.entities.dataset_file import DatasetFile
 from app.domain.entities.dataset_statistics import DatasetStatistics
 from app.domain.entities.dataset_version import DatasetVersion
@@ -15,6 +16,7 @@ from app.domain.entities.upload_job import UploadJob
 from app.domain.entities.validation_report import ValidationReport
 from app.domain.ports.storage_provider import StorageProvider, StoredObject
 from app.domain.repositories.dataset_file_repository import DatasetFileRepository
+from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
 from app.domain.repositories.dataset_version_repository import DatasetVersionRepository
@@ -36,6 +38,7 @@ class InMemoryDatasetStore:
         self.schemas: dict[UUID, SchemaSnapshot] = {}
         self.validations: dict[UUID, ValidationReport] = {}
         self.statistics: dict[UUID, DatasetStatistics] = {}
+        self.intelligence_reports: dict[UUID, IntelligenceReport] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -57,6 +60,9 @@ class InMemoryDatasetStore:
 
     def statistics_repo(self) -> FakeDatasetStatisticsRepository:
         return FakeDatasetStatisticsRepository(self)
+
+    def intelligence_repo(self) -> FakeIntelligenceReportRepository:
+        return FakeIntelligenceReportRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -303,3 +309,28 @@ class InMemoryStorageProvider(StorageProvider):
 
     async def exists(self, *, key: str) -> bool:
         return key in self._objects
+
+
+class FakeIntelligenceReportRepository(IntelligenceReportRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def get_by_version(self, *, version_id: UUID) -> IntelligenceReport | None:
+        return self._store.intelligence_reports.get(version_id)
+
+    async def get_by_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, version_id: UUID | None = None
+    ) -> IntelligenceReport | None:
+        for report in self._store.intelligence_reports.values():
+            if report.dataset_id != dataset_id or report.organization_id != organization_id:
+                continue
+            if version_id is None or report.version_id == version_id:
+                return report
+        return None
+
+    async def upsert(self, report: IntelligenceReport) -> IntelligenceReport:
+        self._store.intelligence_reports[report.version_id] = report
+        return report
+
+    async def delete_for_version(self, *, version_id: UUID) -> None:
+        self._store.intelligence_reports.pop(version_id, None)
