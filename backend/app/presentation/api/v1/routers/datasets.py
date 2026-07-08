@@ -8,9 +8,17 @@ from uuid import UUID
 from fastapi import APIRouter, File, Form, Query, UploadFile
 
 from app.presentation.api.deps import (
+    AnalyzeDatasetIntelligenceDep,
     DeleteDatasetDep,
+    GetDatasetColumnsIntelligenceDep,
+    GetDatasetCorrelationsDep,
     GetDatasetDep,
+    GetDatasetIntelligenceDep,
+    GetDatasetIntelligenceSummaryDep,
+    GetDatasetMissingDep,
+    GetDatasetOutliersDep,
     GetDatasetPreviewDep,
+    GetDatasetQualityDep,
     ListDatasetVersionsDep,
     ListDatasetsDep,
     TenantContextDep,
@@ -23,6 +31,11 @@ from app.presentation.api.schemas.dataset import (
     DatasetResponse,
     DatasetVersionResponse,
     UploadResultResponse,
+)
+from app.presentation.api.schemas.intelligence import (
+    IntelligenceAnalyzeResponse,
+    IntelligenceReportResponse,
+    IntelligenceSectionResponse,
 )
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
@@ -148,3 +161,150 @@ async def upload_new_version(
         data=data,
     )
     return DataResponse(data=UploadResultResponse.from_dto(result))
+
+
+@router.post(
+    "/{dataset_id}/intelligence/analyze",
+    response_model=DataResponse[IntelligenceAnalyzeResponse],
+    status_code=HTTPStatus.CREATED,
+    summary="Run data intelligence analysis on a dataset version",
+)
+async def analyze_dataset_intelligence(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: AnalyzeDatasetIntelligenceDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceAnalyzeResponse]:
+    report = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(
+        data=IntelligenceAnalyzeResponse(
+            status=report.status.value,
+            quality_score=report.quality_score,
+            health_score=report.health_score,
+            rows_sampled=report.rows_sampled,
+            total_rows=report.total_rows,
+            version_id=str(report.version_id),
+            computed_at=report.computed_at.isoformat() if report.computed_at else None,
+        )
+    )
+
+
+@router.get(
+    "/{dataset_id}/intelligence",
+    response_model=DataResponse[IntelligenceReportResponse],
+    summary="Get the full data intelligence report",
+)
+async def get_dataset_intelligence(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetIntelligenceDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceReportResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceReportResponse.from_payload(payload))
+
+
+@router.get(
+    "/{dataset_id}/quality",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get data quality metrics and score",
+)
+async def get_dataset_quality(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetQualityDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))
+
+
+@router.get(
+    "/{dataset_id}/columns",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get per-column intelligence metadata",
+)
+async def get_dataset_columns_intelligence(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetColumnsIntelligenceDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))
+
+
+@router.get(
+    "/{dataset_id}/correlations",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get correlation analysis",
+)
+async def get_dataset_correlations(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetCorrelationsDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))
+
+
+@router.get(
+    "/{dataset_id}/outliers",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get outlier detection results",
+)
+async def get_dataset_outliers(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetOutliersDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))
+
+
+@router.get(
+    "/{dataset_id}/missing",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get missing data analysis",
+)
+async def get_dataset_missing(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetMissingDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))
+
+
+@router.get(
+    "/{dataset_id}/summary",
+    response_model=DataResponse[IntelligenceSectionResponse],
+    summary="Get intelligence summary dashboard data",
+)
+async def get_dataset_intelligence_summary(
+    dataset_id: UUID,
+    tenant: TenantContextDep,
+    use_case: GetDatasetIntelligenceSummaryDep,
+    version_id: UUID | None = Query(default=None),
+) -> DataResponse[IntelligenceSectionResponse]:
+    payload = await use_case.execute(
+        tenant=tenant, dataset_id=dataset_id, version_id=version_id
+    )
+    return DataResponse(data=IntelligenceSectionResponse(**payload))

@@ -20,6 +20,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.application.authorization.authorization_service import AuthorizationService
 from app.application.services.datasets.file_validator import UploadFileValidator
 from app.application.services.datasets.ingestion_pipeline import DatasetIngestionPipeline
+from app.application.services.intelligence.engine import IntelligenceEngine
+from app.application.services.intelligence.frame_loader import DatasetFrameLoader
 from app.application.use_cases.auth import (
     GetCurrentUserUseCase,
     LoginUserUseCase,
@@ -46,10 +48,20 @@ from app.application.use_cases.datasets import (
     UploadDatasetUseCase,
     UploadDatasetVersionUseCase,
 )
+from app.application.use_cases.intelligence import (
+    AnalyzeDatasetIntelligenceUseCase,
+    GetDatasetColumnsIntelligenceUseCase,
+    GetDatasetCorrelationsUseCase,
+    GetDatasetIntelligenceSummaryUseCase,
+    GetDatasetIntelligenceUseCase,
+    GetDatasetMissingUseCase,
+    GetDatasetOutliersUseCase,
+    GetDatasetQualityUseCase,
+)
 from app.core.config import Settings
 from app.domain.ports.health_probe import HealthProbe
 from app.domain.ports.storage_provider import StorageProvider
-from app.domain.repositories.dataset_file_repository import DatasetFileRepository
+from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
 from app.domain.repositories.dataset_version_repository import DatasetVersionRepository
@@ -71,6 +83,7 @@ from app.infrastructure.database.repositories.dataset_repositories import (
     SqlAlchemyDatasetRepository,
     SqlAlchemyDatasetStatisticsRepository,
     SqlAlchemyDatasetVersionRepository,
+    SqlAlchemyIntelligenceReportRepository,
     SqlAlchemySchemaSnapshotRepository,
     SqlAlchemyUploadJobRepository,
     SqlAlchemyValidationReportRepository,
@@ -574,3 +587,153 @@ GetDatasetPreviewDep = Annotated[
     GetDatasetPreviewUseCase, Depends(get_get_dataset_preview_use_case)
 ]
 DeleteDatasetDep = Annotated[DeleteDatasetUseCase, Depends(get_delete_dataset_use_case)]
+
+
+# --- Intelligence (Phase 4) --------------------------------------------------
+
+
+def get_intelligence_report_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> IntelligenceReportRepository:
+    return SqlAlchemyIntelligenceReportRepository(session)
+
+
+def get_dataset_frame_loader(
+    settings: Annotated[Settings, Depends(get_settings)],
+    storage: Annotated[StorageProvider, Depends(get_storage_provider)],
+) -> DatasetFrameLoader:
+    return DatasetFrameLoader(settings, storage)
+
+
+def get_intelligence_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+) -> IntelligenceEngine:
+    return IntelligenceEngine(settings, frame_loader, reports)
+
+
+def get_analyze_dataset_intelligence_use_case(
+    engine: Annotated[IntelligenceEngine, Depends(get_intelligence_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> AnalyzeDatasetIntelligenceUseCase:
+    return AnalyzeDatasetIntelligenceUseCase(
+        engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_intelligence_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetIntelligenceUseCase:
+    return GetDatasetIntelligenceUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_quality_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetQualityUseCase:
+    return GetDatasetQualityUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_columns_intelligence_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetColumnsIntelligenceUseCase:
+    return GetDatasetColumnsIntelligenceUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_correlations_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetCorrelationsUseCase:
+    return GetDatasetCorrelationsUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_outliers_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetOutliersUseCase:
+    return GetDatasetOutliersUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_missing_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetMissingUseCase:
+    return GetDatasetMissingUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_dataset_intelligence_summary_use_case(
+    reports: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDatasetIntelligenceSummaryUseCase:
+    return GetDatasetIntelligenceSummaryUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+AnalyzeDatasetIntelligenceDep = Annotated[
+    AnalyzeDatasetIntelligenceUseCase, Depends(get_analyze_dataset_intelligence_use_case)
+]
+GetDatasetIntelligenceDep = Annotated[
+    GetDatasetIntelligenceUseCase, Depends(get_get_dataset_intelligence_use_case)
+]
+GetDatasetQualityDep = Annotated[GetDatasetQualityUseCase, Depends(get_get_dataset_quality_use_case)]
+GetDatasetColumnsIntelligenceDep = Annotated[
+    GetDatasetColumnsIntelligenceUseCase, Depends(get_get_dataset_columns_intelligence_use_case)
+]
+GetDatasetCorrelationsDep = Annotated[
+    GetDatasetCorrelationsUseCase, Depends(get_get_dataset_correlations_use_case)
+]
+GetDatasetOutliersDep = Annotated[
+    GetDatasetOutliersUseCase, Depends(get_get_dataset_outliers_use_case)
+]
+GetDatasetMissingDep = Annotated[GetDatasetMissingUseCase, Depends(get_get_dataset_missing_use_case)]
+GetDatasetIntelligenceSummaryDep = Annotated[
+    GetDatasetIntelligenceSummaryUseCase, Depends(get_get_dataset_intelligence_summary_use_case)
+]

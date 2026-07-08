@@ -12,6 +12,7 @@ from app.domain.entities.dataset import Dataset
 from app.domain.entities.dataset_file import DatasetFile
 from app.domain.entities.dataset_statistics import DatasetStatistics
 from app.domain.entities.dataset_version import DatasetVersion
+from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.entities.schema_snapshot import SchemaSnapshot
 from app.domain.entities.upload_job import UploadJob
 from app.domain.entities.validation_report import ValidationReport
@@ -19,6 +20,7 @@ from app.domain.repositories.dataset_file_repository import DatasetFileRepositor
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
 from app.domain.repositories.dataset_version_repository import DatasetVersionRepository
+from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
 from app.domain.repositories.schema_snapshot_repository import SchemaSnapshotRepository
 from app.domain.repositories.upload_job_repository import UploadJobRepository
 from app.domain.repositories.validation_report_repository import ValidationReportRepository
@@ -33,10 +35,12 @@ from app.infrastructure.database.mappers.dataset import (
     to_upload_job,
     to_validation_report,
 )
+from app.infrastructure.database.mappers.intelligence import to_intelligence_report
 from app.infrastructure.database.models.dataset import DatasetModel
 from app.infrastructure.database.models.dataset_file import DatasetFileModel
 from app.infrastructure.database.models.dataset_statistics import DatasetStatisticsModel
 from app.infrastructure.database.models.dataset_version import DatasetVersionModel
+from app.infrastructure.database.models.intelligence_report import IntelligenceReportModel
 from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
 from app.infrastructure.database.models.upload_job import UploadJobModel
 from app.infrastructure.database.models.validation_report import ValidationReportModel
@@ -339,3 +343,77 @@ class SqlAlchemyDatasetStatisticsRepository(DatasetStatisticsRepository):
         )
         model = result.scalar_one_or_none()
         return to_dataset_statistics(model) if model else None
+
+
+class SqlAlchemyIntelligenceReportRepository(IntelligenceReportRepository):
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_version(self, *, version_id: UUID) -> IntelligenceReport | None:
+        result = await self._session.execute(
+            select(IntelligenceReportModel).where(
+                IntelligenceReportModel.version_id == version_id
+            )
+        )
+        model = result.scalar_one_or_none()
+        return to_intelligence_report(model) if model else None
+
+    async def get_by_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, version_id: UUID | None = None
+    ) -> IntelligenceReport | None:
+        stmt = select(IntelligenceReportModel).where(
+            IntelligenceReportModel.dataset_id == dataset_id,
+            IntelligenceReportModel.organization_id == organization_id,
+        )
+        if version_id is not None:
+            stmt = stmt.where(IntelligenceReportModel.version_id == version_id)
+        result = await self._session.execute(stmt.order_by(IntelligenceReportModel.created_at.desc()))
+        model = result.scalars().first()
+        return to_intelligence_report(model) if model else None
+
+    async def upsert(self, report: IntelligenceReport) -> IntelligenceReport:
+        result = await self._session.execute(
+            select(IntelligenceReportModel).where(
+                IntelligenceReportModel.version_id == report.version_id
+            )
+        )
+        existing = result.scalar_one_or_none()
+        if existing is None:
+            model = IntelligenceReportModel(
+                id=report.id,
+                dataset_id=report.dataset_id,
+                version_id=report.version_id,
+                organization_id=report.organization_id,
+                status=report.status.value,
+                quality_score=report.quality_score,
+                health_score=report.health_score,
+                rows_sampled=report.rows_sampled,
+                total_rows=report.total_rows,
+                report_json=report.report,
+                error_message=report.error_message,
+                computed_at=report.computed_at,
+            )
+            self._session.add(model)
+        else:
+            existing.status = report.status.value
+            existing.quality_score = report.quality_score
+            existing.health_score = report.health_score
+            existing.rows_sampled = report.rows_sampled
+            existing.total_rows = report.total_rows
+            existing.report_json = report.report
+            existing.error_message = report.error_message
+            existing.computed_at = report.computed_at
+            model = existing
+        await self._session.flush()
+        return to_intelligence_report(model)
+
+    async def delete_for_version(self, *, version_id: UUID) -> None:
+        result = await self._session.execute(
+            select(IntelligenceReportModel).where(
+                IntelligenceReportModel.version_id == version_id
+            )
+        )
+        model = result.scalar_one_or_none()
+        if model is not None:
+            await self._session.delete(model)
+            await self._session.flush()

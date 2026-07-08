@@ -27,6 +27,7 @@ from app.infrastructure.database.models import (  # noqa: F401
     OrganizationModel,
     ProjectModel,
     RefreshTokenModel,
+    IntelligenceReportModel,
     SchemaSnapshotModel,
     UploadJobModel,
     UserModel,

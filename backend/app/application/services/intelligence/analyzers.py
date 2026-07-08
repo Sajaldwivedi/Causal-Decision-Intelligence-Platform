@@ -354,7 +354,6 @@ def analyze_missing_data(frame: pl.DataFrame) -> MissingDataDTO:
     total = frame.height
     col_missing: list[dict[str, Any]] = []
     completely_missing: list[str] = []
-    row_null_counts: list[int] = []
 
     for name in frame.columns:
         null_count = frame[name].null_count()
@@ -363,12 +362,14 @@ def analyze_missing_data(frame: pl.DataFrame) -> MissingDataDTO:
         if null_count == total and total > 0:
             completely_missing.append(name)
 
-    for row in frame.null_count().iter_rows():
-        row_null_counts.append(int(row[0]))
-
     row_dist: dict[str, int] = {}
-    for count in row_null_counts:
-        row_dist[str(count)] = row_dist.get(str(count), 0) + 1
+    if total > 0:
+        row_null_series = frame.select(
+            pl.sum_horizontal(pl.all().is_null()).alias("null_count")
+        )["null_count"]
+        for count in row_null_series:
+            key = str(int(count))
+            row_dist[key] = row_dist.get(key, 0) + 1
 
     missing_cols = [c for c in frame.columns if frame[c].null_count() > 0]
     correlations: list[dict[str, Any]] = []
