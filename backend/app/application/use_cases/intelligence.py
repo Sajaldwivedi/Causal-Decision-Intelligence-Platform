@@ -40,7 +40,7 @@ class _DatasetAccessGuard:
         tenant: TenantContext,
         dataset_id: UUID,
         version_id: UUID | None,
-    ) -> tuple[Any, Any]:
+    ) -> tuple[Dataset, DatasetVersion]:
         dataset = await self._datasets.get_by_id(
             dataset_id=dataset_id, organization_id=tenant.organization_id
         )
@@ -70,11 +70,14 @@ class AnalyzeDatasetIntelligenceUseCase:
     def __init__(
         self,
         engine: IntelligenceEngine,
-        guard_deps: _DatasetAccessGuard,
+        datasets: DatasetRepository,
+        versions: DatasetVersionRepository,
+        projects: ProjectRepository,
+        workspaces: WorkspaceRepository,
         authorization: AuthorizationService,
     ) -> None:
         self._engine = engine
-        self._guard = guard_deps
+        self._guard = _DatasetAccessGuard(datasets, versions, projects, workspaces)
         self._authorization = authorization
 
     async def execute(
@@ -95,11 +98,14 @@ class _GetReportBase:
     def __init__(
         self,
         reports: IntelligenceReportRepository,
-        guard: _DatasetAccessGuard,
+        datasets: DatasetRepository,
+        versions: DatasetVersionRepository,
+        projects: ProjectRepository,
+        workspaces: WorkspaceRepository,
         authorization: AuthorizationService,
     ) -> None:
         self._reports = reports
-        self._guard = guard
+        self._guard = _DatasetAccessGuard(datasets, versions, projects, workspaces)
         self._authorization = authorization
 
     async def _get_report(
