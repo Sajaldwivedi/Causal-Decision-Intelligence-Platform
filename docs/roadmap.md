@@ -1,7 +1,7 @@
 # Roadmap
 
-> **Phase 1 (engineering foundation) and Phase 2 (identity & tenancy) are complete.**
-> **Phase 3 (dataset ingestion & lifecycle) is complete.** Profiling and analytics modules follow in later phases.
+> **Phase 1 (engineering foundation), Phase 2 (identity & tenancy), Phase 3 (dataset lifecycle), and Phase 4 (data intelligence) are complete.**
+> **Phase 5 (causal inference) is next.**
 
 ## Phase 1 — Engineering foundation ✅
 
@@ -26,7 +26,14 @@
 - Polars-backed profiling pipeline; upload jobs for future async processing
 - Dataset management UI with drag-and-drop upload and toast notifications
 
-## Phase 4 — Exploration & profiling (next)
+## Phase 4 — Data intelligence ✅
+
+- Automated data quality and health scoring (explainable, modular)
+- Column intelligence, missing data, outliers, correlations, distributions
+- Analytical readiness assessment (regression, classification, clustering, causal)
+- Intelligence report cached per DatasetVersion; ECharts-powered UI
+
+## Phase 5 — Causal inference (next)
 
 - Exploratory data analysis
 - Descriptive & inferential statistics (hypothesis tests, correlations, effect sizes)

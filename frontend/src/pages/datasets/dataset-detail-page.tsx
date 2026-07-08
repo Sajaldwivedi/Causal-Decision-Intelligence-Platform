@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Trash2, Upload } from 'lucide-react';
+import { Brain, Trash2, Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,6 +87,12 @@ export function DatasetDetailPage() {
           ) : null}
         </div>
         <div className="flex gap-2">
+          <Button asChild variant="default">
+            <Link to={`/app/datasets/${datasetId}/intelligence?project_id=${projectId}`}>
+              <Brain className="size-4" />
+              Intelligence
+            </Link>
+          </Button>
           <label>
             <Button asChild variant="outline" disabled={uploadVersion.isPending}>
               <span>

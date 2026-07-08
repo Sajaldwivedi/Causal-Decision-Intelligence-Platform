@@ -188,7 +188,7 @@ def assess_analytical_readiness(
             blockers=tuple(
                 blockers_cleaning
                 + (["Identifier columns detected"] if id_cols else [])
-                + (["Manual DAG specification required"],)
+                + ["Manual DAG specification required"]
             ),
         ),
     ]

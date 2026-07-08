@@ -16,7 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 3 — Dataset Ingestion & Lifecycle.** Users can upload versioned CSV, Excel, and Parquet datasets with schema inference, previews, and multi-tenant authorization. Analytics modules build on DatasetVersion references next.
+> **Status: Phase 4 — Data Intelligence Engine.** Automated quality scoring, column intelligence, correlations, outliers, missingness analysis, and analytical readiness reports. Causal inference modules build on this foundation next.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -134,6 +134,7 @@ make lint && make test          # backend + frontend gates
 - [Architecture overview](docs/architecture.md)
 - [Identity & tenancy (Phase 2)](docs/identity-and-tenancy.md)
 - [Datasets & ingestion (Phase 3)](docs/datasets.md)
+- [Data intelligence (Phase 4)](docs/data-intelligence.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

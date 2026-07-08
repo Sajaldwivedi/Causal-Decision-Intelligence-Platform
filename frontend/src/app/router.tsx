@@ -52,6 +52,12 @@ const DatasetDetailPage = lazy(() =>
   })),
 );
 
+const DatasetIntelligencePage = lazy(() =>
+  import('@/pages/intelligence/dataset-intelligence-page').then((module) => ({
+    default: module.DatasetIntelligencePage,
+  })),
+);
+
 /** Application route table. App routes are lazy-loaded to keep the marketing bundle lean. */
 export const router = createBrowserRouter([
   {
@@ -108,6 +114,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId/intelligence',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetIntelligencePage />
               </Suspense>
             ),
           },
