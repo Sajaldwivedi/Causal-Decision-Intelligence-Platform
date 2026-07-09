@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Microscope,
   Network,
+  Sigma,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -24,6 +25,7 @@ export interface NavItem {
 export const APP_NAV_ITEMS: readonly NavItem[] = [
   { label: 'Overview', to: '/app', icon: LayoutDashboard, enabled: true, feature: 'overview' },
   { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: true, feature: 'datasets' },
+  { label: 'Statistics', to: '/app/datasets', icon: Sigma, enabled: true, feature: 'statistics' },
   { label: 'Profiling', to: '/app/profiling', icon: Microscope, enabled: false, feature: 'profiling' },
   { label: 'Exploration', to: '/app/eda', icon: BarChart3, enabled: false, feature: 'eda' },
   { label: 'Causal Inference', to: '/app/causal', icon: Network, enabled: false, feature: 'causal' },

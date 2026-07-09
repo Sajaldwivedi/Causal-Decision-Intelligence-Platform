@@ -5,6 +5,7 @@ from app.infrastructure.database.models.dataset_file import DatasetFileModel
 from app.infrastructure.database.models.dataset_statistics import DatasetStatisticsModel
 from app.infrastructure.database.models.dataset_version import DatasetVersionModel
 from app.infrastructure.database.models.intelligence_report import IntelligenceReportModel
+from app.infrastructure.database.models.statistical_analysis import StatisticalAnalysisRunModel
 from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
 from app.infrastructure.database.models.upload_job import UploadJobModel
 from app.infrastructure.database.models.validation_report import ValidationReportModel
@@ -23,6 +24,7 @@ __all__ = [
     "DatasetStatisticsModel",
     "DatasetVersionModel",
     "IntelligenceReportModel",
+    "StatisticalAnalysisRunModel",
     "MembershipModel",
     "OrganizationModel",
     "ProjectModel",

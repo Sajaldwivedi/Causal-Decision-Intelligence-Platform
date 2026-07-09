@@ -738,3 +738,96 @@ GetDatasetMissingDep = Annotated[GetDatasetMissingUseCase, Depends(get_get_datas
 GetDatasetIntelligenceSummaryDep = Annotated[
     GetDatasetIntelligenceSummaryUseCase, Depends(get_get_dataset_intelligence_summary_use_case)
 ]
+
+
+# --- Statistics (Phase 5) ----------------------------------------------------
+
+
+from app.application.services.statistics.engine import StatisticsEngine  # noqa: E402
+from app.application.use_cases.statistics import (  # noqa: E402
+    GetStatisticalAnalysisUseCase,
+    GetStatisticalRecommendationsUseCase,
+    ListStatisticalAnalysisHistoryUseCase,
+    RunStatisticalAnalysisUseCase,
+)
+from app.domain.repositories.statistical_analysis_repository import (  # noqa: E402
+    StatisticalAnalysisRepository,
+)
+from app.infrastructure.database.repositories.statistics_repositories import (  # noqa: E402
+    SqlAlchemyStatisticalAnalysisRepository,
+)
+
+
+def get_statistical_analysis_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> StatisticalAnalysisRepository:
+    return SqlAlchemyStatisticalAnalysisRepository(session)
+
+
+def get_statistics_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    analyses: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+) -> StatisticsEngine:
+    return StatisticsEngine(settings, frame_loader, analyses)
+
+
+def get_run_statistical_analysis_use_case(
+    engine: Annotated[StatisticsEngine, Depends(get_statistics_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> RunStatisticalAnalysisUseCase:
+    return RunStatisticalAnalysisUseCase(
+        engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_statistical_analysis_use_case(
+    analyses: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetStatisticalAnalysisUseCase:
+    return GetStatisticalAnalysisUseCase(analyses, authorization)
+
+
+def get_list_statistical_analysis_history_use_case(
+    analyses: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListStatisticalAnalysisHistoryUseCase:
+    return ListStatisticalAnalysisHistoryUseCase(
+        analyses, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_statistical_recommendations_use_case(
+    engine: Annotated[StatisticsEngine, Depends(get_statistics_engine)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetStatisticalRecommendationsUseCase:
+    return GetStatisticalRecommendationsUseCase(
+        engine, frame_loader, datasets, versions, projects, workspaces, authorization
+    )
+
+
+RunStatisticalAnalysisDep = Annotated[
+    RunStatisticalAnalysisUseCase, Depends(get_run_statistical_analysis_use_case)
+]
+GetStatisticalAnalysisDep = Annotated[
+    GetStatisticalAnalysisUseCase, Depends(get_get_statistical_analysis_use_case)
+]
+ListStatisticalAnalysisHistoryDep = Annotated[
+    ListStatisticalAnalysisHistoryUseCase, Depends(get_list_statistical_analysis_history_use_case)
+]
+GetStatisticalRecommendationsDep = Annotated[
+    GetStatisticalRecommendationsUseCase, Depends(get_get_statistical_recommendations_use_case)
+]

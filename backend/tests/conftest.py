@@ -150,6 +150,9 @@ def dataset_app(
     identity_app.dependency_overrides[deps.get_intelligence_report_repository] = (
         lambda: dataset_store.intelligence_repo()
     )
+    identity_app.dependency_overrides[deps.get_statistical_analysis_repository] = (
+        lambda: dataset_store.statistical_analysis_repo()
+    )
     return identity_app
 
 

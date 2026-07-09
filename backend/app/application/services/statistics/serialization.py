@@ -8,8 +8,21 @@ from enum import Enum
 from typing import Any
 from uuid import UUID
 
+import numpy as np
+
 
 def to_jsonable(value: Any) -> Any:
+    if isinstance(value, (np.bool_, bool)):
+        return bool(value)
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating,)):
+        f = float(value)
+        if f != f or f in {float("inf"), float("-inf")}:
+            return None
+        return f
+    if isinstance(value, np.ndarray):
+        return [to_jsonable(item) for item in value.tolist()]
     if is_dataclass(value) and not isinstance(value, type):
         return {key: to_jsonable(val) for key, val in asdict(value).items()}
     if isinstance(value, dict):

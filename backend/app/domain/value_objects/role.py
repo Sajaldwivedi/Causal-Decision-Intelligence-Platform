@@ -59,6 +59,10 @@ class Permission(StrEnum):
     DATASET_UPDATE = "dataset:update"
     DATASET_DELETE = "dataset:delete"
 
+    # Statistics (Phase 5)
+    STATISTICS_READ = "statistics:read"
+    STATISTICS_CREATE = "statistics:create"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -79,6 +83,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.DATASET_CREATE,
             Permission.DATASET_READ,
             Permission.DATASET_UPDATE,
+            Permission.STATISTICS_READ,
+            Permission.STATISTICS_CREATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -87,6 +93,7 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.WORKSPACE_READ,
             Permission.PROJECT_READ,
             Permission.DATASET_READ,
+            Permission.STATISTICS_READ,
         }
     ),
 }

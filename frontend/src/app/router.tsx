@@ -52,6 +52,12 @@ const DatasetDetailPage = lazy(() =>
   })),
 );
 
+const DatasetStatisticsPage = lazy(() =>
+  import('@/pages/statistics/dataset-statistics-page').then((module) => ({
+    default: module.DatasetStatisticsPage,
+  })),
+);
+
 const DatasetIntelligencePage = lazy(() =>
   import('@/pages/intelligence/dataset-intelligence-page').then((module) => ({
     default: module.DatasetIntelligencePage,
@@ -114,6 +120,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId/statistics',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetStatisticsPage />
               </Suspense>
             ),
           },

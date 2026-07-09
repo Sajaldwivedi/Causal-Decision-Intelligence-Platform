@@ -16,7 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 4 — Data Intelligence Engine.** Automated quality scoring, column intelligence, correlations, outliers, missingness analysis, and analytical readiness reports. Causal inference modules build on this foundation next.
+> **Status: Phase 5 — Statistical Analysis Engine.** Automatic test recommendation, assumption validation, effect sizes, confidence intervals, regression diagnostics, and explainable reports. Causal inference modules build on this foundation next.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -135,6 +135,7 @@ make lint && make test          # backend + frontend gates
 - [Identity & tenancy (Phase 2)](docs/identity-and-tenancy.md)
 - [Datasets & ingestion (Phase 3)](docs/datasets.md)
 - [Data intelligence (Phase 4)](docs/data-intelligence.md)
+- [Statistical analysis engine (Phase 5)](docs/statistics-engine.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

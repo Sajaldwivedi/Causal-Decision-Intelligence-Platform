@@ -150,6 +150,25 @@ class Settings(BaseSettings):
         description="Z-score threshold for outlier flagging.",
     )
 
+    # --- Statistical analysis (Phase 5) --------------------------------------
+    statistics_significance_level: float = Field(
+        default=0.05,
+        gt=0.0,
+        lt=1.0,
+        description="Alpha level for hypothesis tests.",
+    )
+    statistics_confidence_level: float = Field(
+        default=0.95,
+        gt=0.0,
+        lt=1.0,
+        description="Default confidence level for intervals.",
+    )
+    statistics_sample_rows: int = Field(
+        default=100_000,
+        ge=1_000,
+        description="Max rows sampled for statistical analysis.",
+    )
+
     @property
     def quality_score_weights(self) -> dict[str, float]:
         return {

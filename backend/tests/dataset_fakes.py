@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 from app.domain.entities.dataset import Dataset
 from app.domain.entities.intelligence_report import IntelligenceReport
+from app.domain.entities.statistical_analysis import StatisticalAnalysisRun
 from app.domain.entities.dataset_file import DatasetFile
 from app.domain.entities.dataset_statistics import DatasetStatistics
 from app.domain.entities.dataset_version import DatasetVersion
@@ -17,6 +18,7 @@ from app.domain.entities.validation_report import ValidationReport
 from app.domain.ports.storage_provider import StorageProvider, StoredObject
 from app.domain.repositories.dataset_file_repository import DatasetFileRepository
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
+from app.domain.repositories.statistical_analysis_repository import StatisticalAnalysisRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
 from app.domain.repositories.dataset_version_repository import DatasetVersionRepository
@@ -39,6 +41,7 @@ class InMemoryDatasetStore:
         self.validations: dict[UUID, ValidationReport] = {}
         self.statistics: dict[UUID, DatasetStatistics] = {}
         self.intelligence_reports: dict[UUID, IntelligenceReport] = {}
+        self.statistical_analyses: dict[UUID, StatisticalAnalysisRun] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -63,6 +66,9 @@ class InMemoryDatasetStore:
 
     def intelligence_repo(self) -> FakeIntelligenceReportRepository:
         return FakeIntelligenceReportRepository(self)
+
+    def statistical_analysis_repo(self) -> FakeStatisticalAnalysisRepository:
+        return FakeStatisticalAnalysisRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -334,3 +340,46 @@ class FakeIntelligenceReportRepository(IntelligenceReportRepository):
 
     async def delete_for_version(self, *, version_id: UUID) -> None:
         self._store.intelligence_reports.pop(version_id, None)
+
+
+class FakeStatisticalAnalysisRepository(StatisticalAnalysisRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, run: StatisticalAnalysisRun) -> StatisticalAnalysisRun:
+        self._store.statistical_analyses[run.id] = run
+        return run
+
+    async def update(self, run: StatisticalAnalysisRun) -> StatisticalAnalysisRun:
+        self._store.statistical_analyses[run.id] = run
+        return run
+
+    async def get_by_id(
+        self, *, analysis_id: UUID, organization_id: UUID
+    ) -> StatisticalAnalysisRun | None:
+        run = self._store.statistical_analyses.get(analysis_id)
+        if run is None or run.organization_id != organization_id:
+            return None
+        return run
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[StatisticalAnalysisRun]:
+        rows = [
+            r
+            for r in self._store.statistical_analyses.values()
+            if r.dataset_id == dataset_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+    async def list_for_version(
+        self, *, version_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[StatisticalAnalysisRun]:
+        rows = [
+            r
+            for r in self._store.statistical_analyses.values()
+            if r.version_id == version_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
