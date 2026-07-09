@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
+from uuid import uuid4, UUID
 
 import polars as pl
 
@@ -67,7 +67,7 @@ class StatisticsEngine:
         dataset: Dataset,
         version: DatasetVersion,
         request: AnalysisRequestDTO,
-        created_by: str,
+        created_by: UUID,
     ) -> StatisticalAnalysisRun:
         now = utc_now()
         config = to_jsonable(request)
@@ -77,7 +77,7 @@ class StatisticsEngine:
             version_id=version.id,
             organization_id=dataset.organization_id,
             project_id=dataset.project_id,
-            created_by=created_by,  # type: ignore[arg-type]
+            created_by=created_by,
             status=AnalysisRunStatus.RUNNING,
             goal=request.goal,
             test_type=None,
