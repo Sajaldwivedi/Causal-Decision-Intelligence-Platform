@@ -63,6 +63,10 @@ class Permission(StrEnum):
     STATISTICS_READ = "statistics:read"
     STATISTICS_CREATE = "statistics:create"
 
+    # Causal inference (Phase 6)
+    CAUSAL_READ = "causal:read"
+    CAUSAL_CREATE = "causal:create"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -85,6 +89,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.DATASET_UPDATE,
             Permission.STATISTICS_READ,
             Permission.STATISTICS_CREATE,
+            Permission.CAUSAL_READ,
+            Permission.CAUSAL_CREATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -94,6 +100,7 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.PROJECT_READ,
             Permission.DATASET_READ,
             Permission.STATISTICS_READ,
+            Permission.CAUSAL_READ,
         }
     ),
 }

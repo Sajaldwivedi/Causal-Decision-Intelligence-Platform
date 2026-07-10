@@ -110,33 +110,18 @@ class IdentificationEngine:
     def _satisfies_backdoor(
         nx_g: object, treatment: str, outcome: str, z: frozenset[str]
     ) -> bool:
-        """Check backdoor criterion using d-separation on manipulated graph."""
+        """Check backdoor criterion via d-separation on the mutilated graph."""
         import networkx as nx
 
-        g = nx_g
-        assert isinstance(g, nx.DiGraph)
-
-        # No descendant of treatment in Z
+        g: nx.DiGraph = nx_g  # type: ignore[assignment]
         descendants = nx.descendants(g, treatment) if treatment in g else set()
         if z & descendants:
             return False
 
-        # Create moralized ancestral subgraph and test d-separation
-        # Simplified: block all backdoor paths by checking paths with first edge into treatment
-        observed = set(z) | {treatment, outcome}
-        sub_nodes = set()
-        for node in observed:
-            sub_nodes |= nx.ancestors(g, node)
-            sub_nodes.add(node)
-        sub = g.subgraph(sub_nodes).copy()
+        g_mutilated = g.copy()
+        g_mutilated.remove_edges_from(list(g_mutilated.out_edges(treatment)))
 
-        # Remove outgoing edges from treatment (intervention)
-        edges_to_remove = [(treatment, c) for c in sub.successors(treatment)]
-        sub.remove_edges_from(edges_to_remove)
-
-        # Undirected version for d-separation test
-        undirected = sub.to_undirected()
         try:
-            return not nx.has_path(undirected, treatment, outcome)
-        except nx.NodeNotFound:
-            return True
+            return nx.is_d_separator(g_mutilated, {treatment}, {outcome}, z)
+        except (nx.NodeNotFound, nx.NetworkXError):
+            return False

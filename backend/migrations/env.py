@@ -29,6 +29,8 @@ from app.infrastructure.database.models import (  # noqa: F401
     RefreshTokenModel,
     IntelligenceReportModel,
     StatisticalAnalysisRunModel,
+    CausalAnalysisRunModel,
+    DAGVersionModel,
     SchemaSnapshotModel,
     UploadJobModel,
     UserModel,

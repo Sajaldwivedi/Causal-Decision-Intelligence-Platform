@@ -48,6 +48,8 @@ dependencies = [
     "numpy>=2.1.0",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
+    # --- Causal inference (Phase 6) --------------------------------------------
+    "networkx>=3.4.0",
 ]
 
 [project.optional-dependencies]
@@ -148,7 +150,7 @@ exclude = ["migrations/", "tests/"]
 
 [[tool.mypy.overrides]]
 # Third-party packages without bundled type stubs.
-module = ["asyncpg.*", "polars.*"]
+module = ["asyncpg.*", "polars.*", "networkx.*"]
 ignore_missing_imports = true
 
 # =============================================================================

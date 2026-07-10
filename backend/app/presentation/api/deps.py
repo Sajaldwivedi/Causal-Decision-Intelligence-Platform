@@ -831,3 +831,137 @@ ListStatisticalAnalysisHistoryDep = Annotated[
 GetStatisticalRecommendationsDep = Annotated[
     GetStatisticalRecommendationsUseCase, Depends(get_get_statistical_recommendations_use_case)
 ]
+
+
+# --- Causal inference (Phase 6) ----------------------------------------------
+
+
+from app.application.services.causal.engine import CausalEngine  # noqa: E402
+from app.application.use_cases.causal import (  # noqa: E402
+    CreateDAGUseCase,
+    GetCausalAnalysisUseCase,
+    GetDAGUseCase,
+    ListCausalAnalysisHistoryUseCase,
+    RefuteCausalAnalysisUseCase,
+    RunCausalAnalysisUseCase,
+    UpdateDAGUseCase,
+)
+from app.domain.repositories.causal_analysis_repository import (  # noqa: E402
+    CausalAnalysisRepository,
+)
+from app.domain.repositories.dag_version_repository import DAGVersionRepository  # noqa: E402
+from app.infrastructure.database.repositories.causal_repositories import (  # noqa: E402
+    SqlAlchemyCausalAnalysisRepository,
+    SqlAlchemyDAGVersionRepository,
+)
+
+
+def get_causal_analysis_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> CausalAnalysisRepository:
+    return SqlAlchemyCausalAnalysisRepository(session)
+
+
+def get_dag_version_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DAGVersionRepository:
+    return SqlAlchemyDAGVersionRepository(session)
+
+
+def get_causal_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+) -> CausalEngine:
+    return CausalEngine(settings, frame_loader, analyses, dags)
+
+
+def get_run_causal_analysis_use_case(
+    engine: Annotated[CausalEngine, Depends(get_causal_engine)],
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> RunCausalAnalysisUseCase:
+    return RunCausalAnalysisUseCase(
+        engine, dags, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_causal_analysis_use_case(
+    analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetCausalAnalysisUseCase:
+    return GetCausalAnalysisUseCase(analyses, authorization)
+
+
+def get_list_causal_analysis_history_use_case(
+    analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListCausalAnalysisHistoryUseCase:
+    return ListCausalAnalysisHistoryUseCase(
+        analyses, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_create_dag_use_case(
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CreateDAGUseCase:
+    return CreateDAGUseCase(dags, datasets, versions, projects, workspaces, authorization)
+
+
+def get_update_dag_use_case(
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> UpdateDAGUseCase:
+    return UpdateDAGUseCase(dags, datasets, versions, projects, workspaces, authorization)
+
+
+def get_get_dag_use_case(
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDAGUseCase:
+    return GetDAGUseCase(dags, authorization)
+
+
+def get_refute_causal_analysis_use_case(
+    analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> RefuteCausalAnalysisUseCase:
+    return RefuteCausalAnalysisUseCase(
+        analyses, frame_loader, datasets, versions, projects, workspaces, authorization
+    )
+
+
+RunCausalAnalysisDep = Annotated[RunCausalAnalysisUseCase, Depends(get_run_causal_analysis_use_case)]
+GetCausalAnalysisDep = Annotated[GetCausalAnalysisUseCase, Depends(get_get_causal_analysis_use_case)]
+ListCausalAnalysisHistoryDep = Annotated[
+    ListCausalAnalysisHistoryUseCase, Depends(get_list_causal_analysis_history_use_case)
+]
+CreateDAGDep = Annotated[CreateDAGUseCase, Depends(get_create_dag_use_case)]
+UpdateDAGDep = Annotated[UpdateDAGUseCase, Depends(get_update_dag_use_case)]
+GetDAGDep = Annotated[GetDAGUseCase, Depends(get_get_dag_use_case)]
+RefuteCausalAnalysisDep = Annotated[
+    RefuteCausalAnalysisUseCase, Depends(get_refute_causal_analysis_use_case)
+]

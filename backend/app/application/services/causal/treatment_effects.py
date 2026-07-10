@@ -141,6 +141,17 @@ class TreatmentEffectEngine:
         ps = ps_model.predict(sm.add_constant(x))
         treated_idx = np.where(t == 1)[0]
         control_idx = np.where(t == 0)[0]
+        if len(treated_idx) == 0 or len(control_idx) == 0:
+            return self._build_result(
+                CausalEstimatorType.PROPENSITY_SCORE_MATCHING,
+                0.0, 0.0, 0.0, 0.0, confidence_level,
+                {
+                    "n_matched": 0,
+                    "adjustment_set": list(adjustment_set),
+                    "warning": "Insufficient treated or control units for matching.",
+                    **meta,
+                },
+            )
         matched_controls = []
         for i in treated_idx:
             distances = np.abs(ps[control_idx] - ps[i])

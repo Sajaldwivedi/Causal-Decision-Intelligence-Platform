@@ -4,6 +4,8 @@ from app.infrastructure.database.models.dataset import DatasetModel
 from app.infrastructure.database.models.dataset_file import DatasetFileModel
 from app.infrastructure.database.models.dataset_statistics import DatasetStatisticsModel
 from app.infrastructure.database.models.dataset_version import DatasetVersionModel
+from app.infrastructure.database.models.causal_analysis import CausalAnalysisRunModel
+from app.infrastructure.database.models.dag_version import DAGVersionModel
 from app.infrastructure.database.models.intelligence_report import IntelligenceReportModel
 from app.infrastructure.database.models.statistical_analysis import StatisticalAnalysisRunModel
 from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
@@ -19,6 +21,8 @@ from app.infrastructure.database.models.workspace import WorkspaceModel
 
 __all__ = [
     "AuditLogModel",
+    "CausalAnalysisRunModel",
+    "DAGVersionModel",
     "DatasetFileModel",
     "DatasetModel",
     "DatasetStatisticsModel",

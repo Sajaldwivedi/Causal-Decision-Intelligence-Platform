@@ -7,7 +7,8 @@ from dataclasses import replace
 from uuid import UUID, uuid4
 
 from app.domain.entities.dataset import Dataset
-from app.domain.entities.intelligence_report import IntelligenceReport
+from app.domain.entities.causal_analysis import CausalAnalysisRun
+from app.domain.entities.dag_version import DAGVersion
 from app.domain.entities.statistical_analysis import StatisticalAnalysisRun
 from app.domain.entities.dataset_file import DatasetFile
 from app.domain.entities.dataset_statistics import DatasetStatistics
@@ -17,7 +18,10 @@ from app.domain.entities.upload_job import UploadJob
 from app.domain.entities.validation_report import ValidationReport
 from app.domain.ports.storage_provider import StorageProvider, StoredObject
 from app.domain.repositories.dataset_file_repository import DatasetFileRepository
+from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
+from app.domain.repositories.causal_analysis_repository import CausalAnalysisRepository
+from app.domain.repositories.dag_version_repository import DAGVersionRepository
 from app.domain.repositories.statistical_analysis_repository import StatisticalAnalysisRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
@@ -42,6 +46,8 @@ class InMemoryDatasetStore:
         self.statistics: dict[UUID, DatasetStatistics] = {}
         self.intelligence_reports: dict[UUID, IntelligenceReport] = {}
         self.statistical_analyses: dict[UUID, StatisticalAnalysisRun] = {}
+        self.causal_analyses: dict[UUID, CausalAnalysisRun] = {}
+        self.dag_versions: dict[UUID, DAGVersion] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -69,6 +75,12 @@ class InMemoryDatasetStore:
 
     def statistical_analysis_repo(self) -> FakeStatisticalAnalysisRepository:
         return FakeStatisticalAnalysisRepository(self)
+
+    def causal_analysis_repo(self) -> FakeCausalAnalysisRepository:
+        return FakeCausalAnalysisRepository(self)
+
+    def dag_version_repo(self) -> FakeDAGVersionRepository:
+        return FakeDAGVersionRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -383,3 +395,79 @@ class FakeStatisticalAnalysisRepository(StatisticalAnalysisRepository):
         ]
         rows.sort(key=lambda r: r.created_at, reverse=True)
         return rows[:limit]
+
+
+class FakeCausalAnalysisRepository(CausalAnalysisRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, run: CausalAnalysisRun) -> CausalAnalysisRun:
+        self._store.causal_analyses[run.id] = run
+        return run
+
+    async def update(self, run: CausalAnalysisRun) -> CausalAnalysisRun:
+        self._store.causal_analyses[run.id] = run
+        return run
+
+    async def get_by_id(
+        self, *, analysis_id: UUID, organization_id: UUID
+    ) -> CausalAnalysisRun | None:
+        run = self._store.causal_analyses.get(analysis_id)
+        if run is None or run.organization_id != organization_id:
+            return None
+        return run
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[CausalAnalysisRun]:
+        rows = [
+            r for r in self._store.causal_analyses.values()
+            if r.dataset_id == dataset_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+    async def list_for_version(
+        self, *, version_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[CausalAnalysisRun]:
+        rows = [
+            r for r in self._store.causal_analyses.values()
+            if r.version_id == version_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+
+class FakeDAGVersionRepository(DAGVersionRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, dag: DAGVersion) -> DAGVersion:
+        self._store.dag_versions[dag.id] = dag
+        return dag
+
+    async def update(self, dag: DAGVersion) -> DAGVersion:
+        self._store.dag_versions[dag.id] = dag
+        return dag
+
+    async def get_by_id(self, *, dag_id: UUID, organization_id: UUID) -> DAGVersion | None:
+        dag = self._store.dag_versions.get(dag_id)
+        if dag is None or dag.organization_id != organization_id:
+            return None
+        return dag
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[DAGVersion]:
+        rows = [
+            d for d in self._store.dag_versions.values()
+            if d.dataset_id == dataset_id and d.organization_id == organization_id
+        ]
+        rows.sort(key=lambda d: d.version_number, reverse=True)
+        return rows[:limit]
+
+    async def next_version_number(self, *, dataset_id: UUID) -> int:
+        versions = [
+            d.version_number for d in self._store.dag_versions.values() if d.dataset_id == dataset_id
+        ]
+        return (max(versions) if versions else 0) + 1
