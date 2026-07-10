@@ -9,6 +9,8 @@ from uuid import UUID, uuid4
 from app.domain.entities.dataset import Dataset
 from app.domain.entities.causal_analysis import CausalAnalysisRun
 from app.domain.entities.dag_version import DAGVersion
+from app.domain.entities.simulation_run import SimulationRun
+from app.domain.entities.simulation_scenario import SimulationScenario
 from app.domain.entities.statistical_analysis import StatisticalAnalysisRun
 from app.domain.entities.dataset_file import DatasetFile
 from app.domain.entities.dataset_statistics import DatasetStatistics
@@ -22,6 +24,8 @@ from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
 from app.domain.repositories.causal_analysis_repository import CausalAnalysisRepository
 from app.domain.repositories.dag_version_repository import DAGVersionRepository
+from app.domain.repositories.simulation_run_repository import SimulationRunRepository
+from app.domain.repositories.simulation_scenario_repository import SimulationScenarioRepository
 from app.domain.repositories.statistical_analysis_repository import StatisticalAnalysisRepository
 from app.domain.repositories.dataset_repository import DatasetRepository
 from app.domain.repositories.dataset_statistics_repository import DatasetStatisticsRepository
@@ -48,6 +52,8 @@ class InMemoryDatasetStore:
         self.statistical_analyses: dict[UUID, StatisticalAnalysisRun] = {}
         self.causal_analyses: dict[UUID, CausalAnalysisRun] = {}
         self.dag_versions: dict[UUID, DAGVersion] = {}
+        self.simulation_scenarios: dict[UUID, SimulationScenario] = {}
+        self.simulation_runs: dict[UUID, SimulationRun] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -81,6 +87,12 @@ class InMemoryDatasetStore:
 
     def dag_version_repo(self) -> FakeDAGVersionRepository:
         return FakeDAGVersionRepository(self)
+
+    def simulation_scenario_repo(self) -> FakeSimulationScenarioRepository:
+        return FakeSimulationScenarioRepository(self)
+
+    def simulation_run_repo(self) -> FakeSimulationRunRepository:
+        return FakeSimulationRunRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -471,3 +483,84 @@ class FakeDAGVersionRepository(DAGVersionRepository):
             d.version_number for d in self._store.dag_versions.values() if d.dataset_id == dataset_id
         ]
         return (max(versions) if versions else 0) + 1
+
+
+class FakeSimulationScenarioRepository(SimulationScenarioRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, scenario: SimulationScenario) -> SimulationScenario:
+        self._store.simulation_scenarios[scenario.id] = scenario
+        return scenario
+
+    async def update(self, scenario: SimulationScenario) -> SimulationScenario:
+        self._store.simulation_scenarios[scenario.id] = scenario
+        return scenario
+
+    async def get_by_id(
+        self, *, scenario_id: UUID, organization_id: UUID
+    ) -> SimulationScenario | None:
+        scenario = self._store.simulation_scenarios.get(scenario_id)
+        if scenario is None or scenario.organization_id != organization_id:
+            return None
+        return scenario
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[SimulationScenario]:
+        rows = [
+            s for s in self._store.simulation_scenarios.values()
+            if s.dataset_id == dataset_id and s.organization_id == organization_id
+        ]
+        rows.sort(key=lambda s: s.created_at, reverse=True)
+        return rows[:limit]
+
+    async def next_version_number(self, *, dataset_id: UUID, name: str) -> int:
+        versions = [
+            s.version_number
+            for s in self._store.simulation_scenarios.values()
+            if s.dataset_id == dataset_id and s.name == name
+        ]
+        return (max(versions) if versions else 0) + 1
+
+
+class FakeSimulationRunRepository(SimulationRunRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, run: SimulationRun) -> SimulationRun:
+        self._store.simulation_runs[run.id] = run
+        return run
+
+    async def update(self, run: SimulationRun) -> SimulationRun:
+        self._store.simulation_runs[run.id] = run
+        return run
+
+    async def get_by_id(
+        self, *, simulation_id: UUID, organization_id: UUID
+    ) -> SimulationRun | None:
+        run = self._store.simulation_runs.get(simulation_id)
+        if run is None or run.organization_id != organization_id:
+            return None
+        return run
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[SimulationRun]:
+        rows = [
+            r for r in self._store.simulation_runs.values()
+            if r.dataset_id == dataset_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+    async def list_for_version(
+        self, *, version_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[SimulationRun]:
+        rows = [
+            r for r in self._store.simulation_runs.values()
+            if r.version_id == version_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+

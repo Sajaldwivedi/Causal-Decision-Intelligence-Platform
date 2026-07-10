@@ -58,6 +58,12 @@ const DatasetCausalPage = lazy(() =>
   })),
 );
 
+const DatasetSimulationPage = lazy(() =>
+  import('@/pages/simulation/dataset-simulation-page').then((module) => ({
+    default: module.DatasetSimulationPage,
+  })),
+);
+
 const DatasetStatisticsPage = lazy(() =>
   import('@/pages/statistics/dataset-statistics-page').then((module) => ({
     default: module.DatasetStatisticsPage,
@@ -126,6 +132,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId/simulation',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetSimulationPage />
               </Suspense>
             ),
           },

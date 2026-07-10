@@ -16,7 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 6 — Causal Inference Engine.** DAG management, identification, treatment effect estimation, refutation, sensitivity analysis, and explainable causal reports. Simulation and recommendation modules build on this foundation next.
+> **Status: Phase 7 — Decision Simulation Engine.** Counterfactual scenario simulation, Monte Carlo uncertainty, risk assessment, ROI analysis, and constraint validation grounded in causal models. Recommendation modules build on this foundation next.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -137,6 +137,7 @@ make lint && make test          # backend + frontend gates
 - [Data intelligence (Phase 4)](docs/data-intelligence.md)
 - [Statistical analysis engine (Phase 5)](docs/statistics-engine.md)
 - [Causal inference engine (Phase 6)](docs/causal-engine.md)
+- [Decision simulation engine (Phase 7)](docs/simulation-engine.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

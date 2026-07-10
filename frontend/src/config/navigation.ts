@@ -29,7 +29,7 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
   { label: 'Profiling', to: '/app/profiling', icon: Microscope, enabled: false, feature: 'profiling' },
   { label: 'Exploration', to: '/app/eda', icon: BarChart3, enabled: false, feature: 'eda' },
   { label: 'Causal Inference', to: '/app/causal', icon: Network, enabled: true, feature: 'causal' },
-  { label: 'Simulation', to: '/app/simulation', icon: FlaskConical, enabled: false, feature: 'simulation' },
+  { label: 'Simulation', to: '/app/simulation', icon: FlaskConical, enabled: true, feature: 'simulation' },
   {
     label: 'Recommendations',
     to: '/app/recommendations',

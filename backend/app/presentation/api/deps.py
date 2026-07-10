@@ -965,3 +965,155 @@ GetDAGDep = Annotated[GetDAGUseCase, Depends(get_get_dag_use_case)]
 RefuteCausalAnalysisDep = Annotated[
     RefuteCausalAnalysisUseCase, Depends(get_refute_causal_analysis_use_case)
 ]
+
+# --- Simulation engine (Phase 7) ---------------------------------------------
+
+
+from app.application.services.simulation.engine import SimulationEngine  # noqa: E402
+from app.application.use_cases.simulation import (  # noqa: E402
+    CalculateROIUseCase,
+    CalculateRiskUseCase,
+    CreateScenarioUseCase,
+    GetScenarioUseCase,
+    GetSimulationUseCase,
+    ListScenariosUseCase,
+    ListSimulationHistoryUseCase,
+    RunSimulationUseCase,
+    UpdateScenarioUseCase,
+)
+from app.domain.repositories.simulation_run_repository import SimulationRunRepository  # noqa: E402
+from app.domain.repositories.simulation_scenario_repository import (  # noqa: E402
+    SimulationScenarioRepository,
+)
+from app.infrastructure.database.repositories.simulation_repositories import (  # noqa: E402
+    SqlAlchemySimulationRunRepository,
+    SqlAlchemySimulationScenarioRepository,
+)
+
+
+def get_simulation_run_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SimulationRunRepository:
+    return SqlAlchemySimulationRunRepository(session)
+
+
+def get_simulation_scenario_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SimulationScenarioRepository:
+    return SqlAlchemySimulationScenarioRepository(session)
+
+
+def get_simulation_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    frame_loader: Annotated[DatasetFrameLoader, Depends(get_dataset_frame_loader)],
+    runs: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    causal_analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+) -> SimulationEngine:
+    return SimulationEngine(settings, frame_loader, runs, scenarios, causal_analyses)
+
+
+def get_run_simulation_use_case(
+    engine: Annotated[SimulationEngine, Depends(get_simulation_engine)],
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    causal_analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> RunSimulationUseCase:
+    return RunSimulationUseCase(
+        engine, scenarios, causal_analyses, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_simulation_use_case(
+    runs: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetSimulationUseCase:
+    return GetSimulationUseCase(runs, authorization)
+
+
+def get_list_simulation_history_use_case(
+    runs: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListSimulationHistoryUseCase:
+    return ListSimulationHistoryUseCase(
+        runs, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_create_scenario_use_case(
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CreateScenarioUseCase:
+    return CreateScenarioUseCase(
+        scenarios, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_update_scenario_use_case(
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> UpdateScenarioUseCase:
+    return UpdateScenarioUseCase(
+        scenarios, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_list_scenarios_use_case(
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListScenariosUseCase:
+    return ListScenariosUseCase(
+        scenarios, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_scenario_use_case(
+    scenarios: Annotated[SimulationScenarioRepository, Depends(get_simulation_scenario_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetScenarioUseCase:
+    return GetScenarioUseCase(scenarios, authorization)
+
+
+def get_calculate_roi_use_case(
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CalculateROIUseCase:
+    return CalculateROIUseCase(authorization)
+
+
+def get_calculate_risk_use_case(
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CalculateRiskUseCase:
+    return CalculateRiskUseCase(authorization)
+
+
+RunSimulationDep = Annotated[RunSimulationUseCase, Depends(get_run_simulation_use_case)]
+GetSimulationDep = Annotated[GetSimulationUseCase, Depends(get_get_simulation_use_case)]
+ListSimulationHistoryDep = Annotated[
+    ListSimulationHistoryUseCase, Depends(get_list_simulation_history_use_case)
+]
+CreateScenarioDep = Annotated[CreateScenarioUseCase, Depends(get_create_scenario_use_case)]
+UpdateScenarioDep = Annotated[UpdateScenarioUseCase, Depends(get_update_scenario_use_case)]
+ListScenariosDep = Annotated[ListScenariosUseCase, Depends(get_list_scenarios_use_case)]
+GetScenarioDep = Annotated[GetScenarioUseCase, Depends(get_get_scenario_use_case)]
+CalculateROIDep = Annotated[CalculateROIUseCase, Depends(get_calculate_roi_use_case)]
+CalculateRiskDep = Annotated[CalculateRiskUseCase, Depends(get_calculate_risk_use_case)]

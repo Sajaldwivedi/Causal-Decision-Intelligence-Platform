@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Brain, Network, Sigma, Trash2, Upload } from 'lucide-react';
+import { Brain, FlaskConical, Network, Sigma, Trash2, Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -103,6 +103,12 @@ export function DatasetDetailPage() {
             <Link to={`/app/datasets/${datasetId}/causal?project_id=${projectId}`}>
               <Network className="size-4" />
               Causal
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to={`/app/datasets/${datasetId}/simulation?project_id=${projectId}`}>
+              <FlaskConical className="size-4" />
+              Simulation
             </Link>
           </Button>
           <label>

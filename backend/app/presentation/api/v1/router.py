@@ -16,6 +16,10 @@ from app.presentation.api.v1.routers.organizations import router as organization
 from app.presentation.api.v1.routers.projects import router as projects_router
 from app.presentation.api.v1.routers.causal import router as causal_router
 from app.presentation.api.v1.routers.statistics import router as statistics_router
+from app.presentation.api.v1.routers.simulations import router as simulations_router
+from app.presentation.api.v1.routers.scenarios import router as scenarios_router
+from app.presentation.api.v1.routers.roi import router as roi_router
+from app.presentation.api.v1.routers.risk import router as risk_router
 from app.presentation.api.v1.routers.workspaces import router as workspaces_router
 
 api_v1_router = APIRouter()
@@ -28,3 +32,7 @@ api_v1_router.include_router(projects_router)
 api_v1_router.include_router(datasets_router)
 api_v1_router.include_router(statistics_router)
 api_v1_router.include_router(causal_router)
+api_v1_router.include_router(simulations_router)
+api_v1_router.include_router(scenarios_router)
+api_v1_router.include_router(roi_router)
+api_v1_router.include_router(risk_router)

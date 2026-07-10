@@ -67,6 +67,10 @@ class Permission(StrEnum):
     CAUSAL_READ = "causal:read"
     CAUSAL_CREATE = "causal:create"
 
+    # Simulation (Phase 7)
+    SIMULATION_READ = "simulation:read"
+    SIMULATION_CREATE = "simulation:create"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -91,6 +95,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.STATISTICS_CREATE,
             Permission.CAUSAL_READ,
             Permission.CAUSAL_CREATE,
+            Permission.SIMULATION_READ,
+            Permission.SIMULATION_CREATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -101,6 +107,7 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.DATASET_READ,
             Permission.STATISTICS_READ,
             Permission.CAUSAL_READ,
+            Permission.SIMULATION_READ,
         }
     ),
 }
