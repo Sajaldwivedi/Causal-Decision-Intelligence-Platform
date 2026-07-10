@@ -27,6 +27,8 @@ from app.presentation.api.v1.routers.priorities import router as priorities_rout
 from app.presentation.api.v1.routers.objectives import router as objectives_router
 from app.presentation.api.v1.routers.reports import router as reports_router
 from app.presentation.api.v1.routers.executive import router as executive_router
+from app.presentation.api.v1.routers.sessions import router as sessions_router
+from app.presentation.api.v1.routers.workspace import router as workspace_router
 from app.presentation.api.v1.routers.workspaces import router as workspaces_router
 
 api_v1_router = APIRouter()
@@ -50,3 +52,5 @@ api_v1_router.include_router(priorities_router)
 api_v1_router.include_router(objectives_router)
 api_v1_router.include_router(reports_router)
 api_v1_router.include_router(executive_router)
+api_v1_router.include_router(sessions_router)
+api_v1_router.include_router(workspace_router)

@@ -8,7 +8,9 @@ from uuid import UUID, uuid4
 
 from app.domain.entities.dataset import Dataset
 from app.domain.entities.decision_run import DecisionRun
+from app.domain.entities.decision_session import DecisionSession
 from app.domain.entities.executive_report import ExecutiveReport
+from app.domain.entities.session_activity import SessionActivity
 from app.domain.entities.causal_analysis import CausalAnalysisRun
 from app.domain.entities.dag_version import DAGVersion
 from app.domain.entities.simulation_run import SimulationRun
@@ -22,7 +24,9 @@ from app.domain.entities.upload_job import UploadJob
 from app.domain.entities.validation_report import ValidationReport
 from app.domain.ports.storage_provider import StorageProvider, StoredObject
 from app.domain.repositories.decision_run_repository import DecisionRunRepository
+from app.domain.repositories.decision_session_repository import DecisionSessionRepository
 from app.domain.repositories.executive_report_repository import ExecutiveReportRepository
+from app.domain.repositories.session_activity_repository import SessionActivityRepository
 from app.domain.repositories.dataset_file_repository import DatasetFileRepository
 from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
@@ -60,6 +64,8 @@ class InMemoryDatasetStore:
         self.simulation_runs: dict[UUID, SimulationRun] = {}
         self.decision_runs: dict[UUID, DecisionRun] = {}
         self.executive_reports: dict[UUID, ExecutiveReport] = {}
+        self.decision_sessions: dict[UUID, DecisionSession] = {}
+        self.session_activities: dict[UUID, SessionActivity] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -105,6 +111,12 @@ class InMemoryDatasetStore:
 
     def executive_report_repo(self) -> FakeExecutiveReportRepository:
         return FakeExecutiveReportRepository(self)
+
+    def decision_session_repo(self) -> FakeDecisionSessionRepository:
+        return FakeDecisionSessionRepository(self)
+
+    def session_activity_repo(self) -> FakeSessionActivityRepository:
+        return FakeSessionActivityRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -656,3 +668,75 @@ class FakeExecutiveReportRepository(ExecutiveReportRepository):
             if r.dataset_id == dataset_id and r.name == name
         ]
         return len(existing) + 1
+
+
+class FakeDecisionSessionRepository(DecisionSessionRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, session: DecisionSession) -> DecisionSession:
+        self._store.decision_sessions[session.id] = session
+        return session
+
+    async def update(self, session: DecisionSession) -> DecisionSession:
+        self._store.decision_sessions[session.id] = session
+        return session
+
+    async def get_by_id(
+        self, *, session_id: UUID, organization_id: UUID
+    ) -> DecisionSession | None:
+        session = self._store.decision_sessions.get(session_id)
+        if session is None or session.organization_id != organization_id:
+            return None
+        return session
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[DecisionSession]:
+        rows = [
+            s
+            for s in self._store.decision_sessions.values()
+            if s.dataset_id == dataset_id and s.organization_id == organization_id
+        ]
+        rows.sort(key=lambda s: s.created_at, reverse=True)
+        return rows[:limit]
+
+    async def search_by_name(
+        self, *, organization_id: UUID, query: str, limit: int = 20
+    ) -> list[DecisionSession]:
+        q = query.lower()
+        rows = [
+            s
+            for s in self._store.decision_sessions.values()
+            if s.organization_id == organization_id and q in s.name.lower()
+        ]
+        rows.sort(key=lambda s: s.created_at, reverse=True)
+        return rows[:limit]
+
+    async def next_version_number(self, *, dataset_id: UUID, name: str) -> int:
+        existing = [
+            s
+            for s in self._store.decision_sessions.values()
+            if s.dataset_id == dataset_id and s.name == name
+        ]
+        return len(existing) + 1
+
+
+class FakeSessionActivityRepository(SessionActivityRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def append(self, activity: SessionActivity) -> SessionActivity:
+        self._store.session_activities[activity.id] = activity
+        return activity
+
+    async def list_for_session(
+        self, *, session_id: UUID, organization_id: UUID, limit: int = 100
+    ) -> list[SessionActivity]:
+        rows = [
+            a
+            for a in self._store.session_activities.values()
+            if a.session_id == session_id and a.organization_id == organization_id
+        ]
+        rows.sort(key=lambda a: a.created_at, reverse=True)
+        return rows[:limit]

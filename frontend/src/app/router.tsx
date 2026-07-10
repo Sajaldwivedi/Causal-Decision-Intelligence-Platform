@@ -76,6 +76,12 @@ const DatasetStatisticsPage = lazy(() =>
   })),
 );
 
+const DecisionWorkspacePage = lazy(() =>
+  import('@/pages/workspace/decision-workspace-page').then((module) => ({
+    default: module.DecisionWorkspacePage,
+  })),
+);
+
 const DatasetExecutivePage = lazy(() =>
   import('@/pages/executive/dataset-executive-page').then((module) => ({
     default: module.DatasetExecutivePage,
@@ -144,6 +150,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'workspace/:datasetId',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DecisionWorkspacePage />
               </Suspense>
             ),
           },

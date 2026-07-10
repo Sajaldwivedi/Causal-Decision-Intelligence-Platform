@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Brain, FileText, FlaskConical, Lightbulb, Network, Sigma, Trash2, Upload } from 'lucide-react';
+import { Brain, FileText, FlaskConical, LayoutDashboard, Lightbulb, Network, Sigma, Trash2, Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -88,6 +88,12 @@ export function DatasetDetailPage() {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="default">
+            <Link to={`/app/workspace/${datasetId}?project_id=${projectId}`}>
+              <LayoutDashboard className="size-4" />
+              Workspace
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link to={`/app/datasets/${datasetId}/intelligence?project_id=${projectId}`}>
               <Brain className="size-4" />
               Intelligence

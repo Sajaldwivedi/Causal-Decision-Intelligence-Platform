@@ -23,11 +23,11 @@ from tests.dataset_fakes import InMemoryDatasetStore
 
 
 @pytest.fixture(autouse=True)
-def _reset_settings_cache() -> Iterator[None]:
-    """Prevent cross-test pollution from the cached settings singleton."""
+def _bind_test_settings(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ensure auth rate limits and other settings reads use the test fixture."""
     get_settings.cache_clear()
-    yield
-    get_settings.cache_clear()
+    monkeypatch.setattr("app.core.config.get_settings", lambda: settings)
+    monkeypatch.setattr("app.presentation.api.v1.routers.auth.get_settings", lambda: settings)
 
 
 @pytest.fixture
@@ -38,6 +38,7 @@ def settings() -> Settings:
         debug=False,
         log_format=LogFormat.CONSOLE,
         cors_origins=[],
+        auth_rate_limit="1000/minute",
     )
 
 
@@ -170,6 +171,12 @@ def dataset_app(
     )
     identity_app.dependency_overrides[deps.get_executive_report_repository] = (
         lambda: dataset_store.executive_report_repo()
+    )
+    identity_app.dependency_overrides[deps.get_decision_session_repository] = (
+        lambda: dataset_store.decision_session_repo()
+    )
+    identity_app.dependency_overrides[deps.get_session_activity_repository] = (
+        lambda: dataset_store.session_activity_repo()
     )
     return identity_app
 

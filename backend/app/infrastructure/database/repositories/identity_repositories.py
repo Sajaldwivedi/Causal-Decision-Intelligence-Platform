@@ -345,3 +345,21 @@ class SqlAlchemyAuditLogRepository(AuditLogRepository):
         self._session.add(model)
         await self._session.flush()
         return to_audit_log(model)
+
+    async def list_for_organization(
+        self,
+        *,
+        organization_id: UUID,
+        limit: int = 50,
+        resource_type: str | None = None,
+    ) -> list[AuditLog]:
+        stmt = (
+            select(AuditLogModel)
+            .where(AuditLogModel.organization_id == organization_id)
+            .order_by(AuditLogModel.created_at.desc())
+            .limit(limit)
+        )
+        if resource_type:
+            stmt = stmt.where(AuditLogModel.resource_type == resource_type)
+        result = await self._session.execute(stmt)
+        return [to_audit_log(m) for m in result.scalars()]

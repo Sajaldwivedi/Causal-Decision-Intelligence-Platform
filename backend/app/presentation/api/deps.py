@@ -1333,3 +1333,234 @@ ExportExecutiveReportDep = Annotated[
 GetExecutiveDashboardDep = Annotated[
     GetExecutiveDashboardUseCase, Depends(get_executive_dashboard_use_case)
 ]
+
+
+# ---------------------------------------------------------------------------
+# Phase 10 — Unified Decision Workspace
+# ---------------------------------------------------------------------------
+from app.application.services.workspace.comparison import ComparisonEngine  # noqa: E402
+from app.application.services.workspace.search import WorkspaceSearchEngine  # noqa: E402
+from app.application.services.workspace.session_engine import DecisionSessionEngine  # noqa: E402
+from app.application.services.workspace.timeline import TimelineEngine  # noqa: E402
+from app.application.use_cases.workspace import (  # noqa: E402
+    AddSessionCommentUseCase,
+    CompareSessionsUseCase,
+    CreateDecisionSessionUseCase,
+    GetDecisionSessionUseCase,
+    GetSessionTimelineUseCase,
+    ListDecisionSessionsUseCase,
+    ListWorkspaceActivityUseCase,
+    UpdateDecisionSessionUseCase,
+    WorkspaceSearchUseCase,
+)
+from app.domain.repositories.decision_session_repository import (  # noqa: E402
+    DecisionSessionRepository,
+)
+from app.domain.repositories.session_activity_repository import (  # noqa: E402
+    SessionActivityRepository,
+)
+from app.infrastructure.database.repositories.workspace_repositories import (  # noqa: E402
+    SqlAlchemyDecisionSessionRepository,
+    SqlAlchemySessionActivityRepository,
+)
+
+
+def get_decision_session_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DecisionSessionRepository:
+    return SqlAlchemyDecisionSessionRepository(session)
+
+
+def get_session_activity_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SessionActivityRepository:
+    return SqlAlchemySessionActivityRepository(session)
+
+
+def get_decision_session_engine(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    activities: Annotated[SessionActivityRepository, Depends(get_session_activity_repository)],
+) -> DecisionSessionEngine:
+    return DecisionSessionEngine(sessions, activities)
+
+
+def get_timeline_engine(
+    activities: Annotated[SessionActivityRepository, Depends(get_session_activity_repository)],
+    statistics: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+    causal: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    dags: Annotated[DAGVersionRepository, Depends(get_dag_version_repository)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    audit_logs: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> TimelineEngine:
+    return TimelineEngine(
+        activities, statistics, causal, dags, simulations, decisions, reports, audit_logs
+    )
+
+
+def get_workspace_search_engine(
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    statistics: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+    causal: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+) -> WorkspaceSearchEngine:
+    return WorkspaceSearchEngine(
+        workspaces, projects, datasets, statistics, causal, simulations, decisions, reports, sessions
+    )
+
+
+def get_comparison_engine() -> ComparisonEngine:
+    return ComparisonEngine()
+
+
+def get_create_decision_session_use_case(
+    engine: Annotated[DecisionSessionEngine, Depends(get_decision_session_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CreateDecisionSessionUseCase:
+    return CreateDecisionSessionUseCase(
+        engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_decision_session_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    engine: Annotated[DecisionSessionEngine, Depends(get_decision_session_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDecisionSessionUseCase:
+    return GetDecisionSessionUseCase(
+        sessions, engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_list_decision_sessions_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListDecisionSessionsUseCase:
+    return ListDecisionSessionsUseCase(
+        sessions, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_update_decision_session_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    engine: Annotated[DecisionSessionEngine, Depends(get_decision_session_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> UpdateDecisionSessionUseCase:
+    return UpdateDecisionSessionUseCase(
+        sessions, engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_add_session_comment_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    engine: Annotated[DecisionSessionEngine, Depends(get_decision_session_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> AddSessionCommentUseCase:
+    return AddSessionCommentUseCase(
+        sessions, engine, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_session_timeline_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    timeline: Annotated[TimelineEngine, Depends(get_timeline_engine)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetSessionTimelineUseCase:
+    return GetSessionTimelineUseCase(
+        sessions, timeline, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_workspace_search_use_case(
+    search: Annotated[WorkspaceSearchEngine, Depends(get_workspace_search_engine)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> WorkspaceSearchUseCase:
+    return WorkspaceSearchUseCase(search, authorization)
+
+
+def get_compare_sessions_use_case(
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+    comparison: Annotated[ComparisonEngine, Depends(get_comparison_engine)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> CompareSessionsUseCase:
+    return CompareSessionsUseCase(
+        sessions,
+        comparison,
+        simulations,
+        decisions,
+        reports,
+        datasets,
+        versions,
+        projects,
+        workspaces,
+        authorization,
+    )
+
+
+def get_list_workspace_activity_use_case(
+    audit_logs: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListWorkspaceActivityUseCase:
+    return ListWorkspaceActivityUseCase(audit_logs, authorization)
+
+
+CreateDecisionSessionDep = Annotated[
+    CreateDecisionSessionUseCase, Depends(get_create_decision_session_use_case)
+]
+GetDecisionSessionDep = Annotated[
+    GetDecisionSessionUseCase, Depends(get_get_decision_session_use_case)
+]
+ListDecisionSessionsDep = Annotated[
+    ListDecisionSessionsUseCase, Depends(get_list_decision_sessions_use_case)
+]
+UpdateDecisionSessionDep = Annotated[
+    UpdateDecisionSessionUseCase, Depends(get_update_decision_session_use_case)
+]
+AddSessionCommentDep = Annotated[
+    AddSessionCommentUseCase, Depends(get_add_session_comment_use_case)
+]
+GetSessionTimelineDep = Annotated[
+    GetSessionTimelineUseCase, Depends(get_session_timeline_use_case)
+]
+WorkspaceSearchDep = Annotated[WorkspaceSearchUseCase, Depends(get_workspace_search_use_case)]
+CompareSessionsDep = Annotated[CompareSessionsUseCase, Depends(get_compare_sessions_use_case)]
+ListWorkspaceActivityDep = Annotated[
+    ListWorkspaceActivityUseCase, Depends(get_list_workspace_activity_use_case)
+]

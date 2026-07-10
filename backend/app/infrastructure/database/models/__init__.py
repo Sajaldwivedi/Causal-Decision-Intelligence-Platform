@@ -10,6 +10,7 @@ from app.infrastructure.database.models.simulation_run import SimulationRunModel
 from app.infrastructure.database.models.simulation_scenario import SimulationScenarioModel
 from app.infrastructure.database.models.decision_run import DecisionRunModel
 from app.infrastructure.database.models.executive_report import ExecutiveReportModel
+from app.infrastructure.database.models.decision_session import DecisionSessionModel, SessionActivityModel
 from app.infrastructure.database.models.intelligence_report import IntelligenceReportModel
 from app.infrastructure.database.models.statistical_analysis import StatisticalAnalysisRunModel
 from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
@@ -31,6 +32,8 @@ __all__ = [
     "SimulationScenarioModel",
     "DecisionRunModel",
     "ExecutiveReportModel",
+    "DecisionSessionModel",
+    "SessionActivityModel",
     "DatasetFileModel",
     "DatasetModel",
     "DatasetStatisticsModel",

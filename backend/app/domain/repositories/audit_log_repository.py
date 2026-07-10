@@ -21,3 +21,12 @@ class AuditLogRepository(ABC):
         resource_id: UUID | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> AuditLog: ...
+
+    @abstractmethod
+    async def list_for_organization(
+        self,
+        *,
+        organization_id: UUID,
+        limit: int = 50,
+        resource_type: str | None = None,
+    ) -> list[AuditLog]: ...

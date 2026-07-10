@@ -79,6 +79,12 @@ class Permission(StrEnum):
     REPORT_READ = "report:read"
     REPORT_CREATE = "report:create"
 
+    # Unified workspace (Phase 10)
+    WORKSPACE_SEARCH = "workspace:search"
+    SESSION_READ = "session:read"
+    SESSION_CREATE = "session:create"
+    SESSION_UPDATE = "session:update"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -109,6 +115,10 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.DECISION_CREATE,
             Permission.REPORT_READ,
             Permission.REPORT_CREATE,
+            Permission.WORKSPACE_SEARCH,
+            Permission.SESSION_READ,
+            Permission.SESSION_CREATE,
+            Permission.SESSION_UPDATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -122,6 +132,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.SIMULATION_READ,
             Permission.DECISION_READ,
             Permission.REPORT_READ,
+            Permission.WORKSPACE_SEARCH,
+            Permission.SESSION_READ,
         }
     ),
 }

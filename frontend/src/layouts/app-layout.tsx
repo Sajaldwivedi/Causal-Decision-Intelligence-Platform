@@ -1,8 +1,9 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useParams, useSearchParams } from 'react-router-dom';
 
 import { Brand } from '@/components/brand';
+import { CommandPalette, GlobalSearchTrigger } from '@/components/workspace/command-palette';
 import { SystemStatus } from '@/components/system-status';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 /** Authenticated application shell: persistent sidebar + top bar + content. */
 export function AppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const { datasetId } = useParams<{ datasetId?: string }>();
+  const [searchParams] = useSearchParams();
+  const projectId = searchParams.get('project_id') ?? undefined;
 
   return (
     <div className="bg-background flex min-h-dvh">
@@ -118,14 +123,21 @@ export function AppLayout() {
             >
               <Menu className="size-4" />
             </Button>
-            <h1 className="text-sm font-semibold tracking-tight">Workspace</h1>
+            <h1 className="text-sm font-semibold tracking-tight">Delphi</h1>
           </div>
+          <GlobalSearchTrigger onClick={() => setCommandOpen(true)} />
           <ThemeToggle />
         </header>
         <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        {...(datasetId ? { datasetId } : {})}
+        {...(projectId ? { projectId } : {})}
+      />
     </div>
   );
 }

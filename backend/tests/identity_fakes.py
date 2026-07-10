@@ -347,3 +347,19 @@ class FakeAuditLogRepository(AuditLogRepository):
         )
         self._store.audit_logs.append(entry)
         return entry
+
+    async def list_for_organization(
+        self,
+        *,
+        organization_id: UUID,
+        limit: int = 50,
+        resource_type: str | None = None,
+    ) -> list[AuditLog]:
+        rows = [
+            log
+            for log in self._store.audit_logs
+            if log.organization_id == organization_id
+            and (resource_type is None or log.resource_type == resource_type)
+        ]
+        rows.sort(key=lambda log: log.created_at, reverse=True)
+        return rows[:limit]
