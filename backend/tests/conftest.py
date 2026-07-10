@@ -165,6 +165,12 @@ def dataset_app(
     identity_app.dependency_overrides[deps.get_simulation_scenario_repository] = (
         lambda: dataset_store.simulation_scenario_repo()
     )
+    identity_app.dependency_overrides[deps.get_decision_run_repository] = (
+        lambda: dataset_store.decision_run_repo()
+    )
+    identity_app.dependency_overrides[deps.get_executive_report_repository] = (
+        lambda: dataset_store.executive_report_repo()
+    )
     return identity_app
 
 

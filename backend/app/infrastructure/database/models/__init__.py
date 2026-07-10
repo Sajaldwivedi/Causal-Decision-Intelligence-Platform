@@ -8,6 +8,8 @@ from app.infrastructure.database.models.causal_analysis import CausalAnalysisRun
 from app.infrastructure.database.models.dag_version import DAGVersionModel
 from app.infrastructure.database.models.simulation_run import SimulationRunModel
 from app.infrastructure.database.models.simulation_scenario import SimulationScenarioModel
+from app.infrastructure.database.models.decision_run import DecisionRunModel
+from app.infrastructure.database.models.executive_report import ExecutiveReportModel
 from app.infrastructure.database.models.intelligence_report import IntelligenceReportModel
 from app.infrastructure.database.models.statistical_analysis import StatisticalAnalysisRunModel
 from app.infrastructure.database.models.schema_snapshot import SchemaSnapshotModel
@@ -27,6 +29,8 @@ __all__ = [
     "DAGVersionModel",
     "SimulationRunModel",
     "SimulationScenarioModel",
+    "DecisionRunModel",
+    "ExecutiveReportModel",
     "DatasetFileModel",
     "DatasetModel",
     "DatasetStatisticsModel",

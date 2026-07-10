@@ -33,6 +33,7 @@ from app.infrastructure.database.models import (  # noqa: F401
     DAGVersionModel,
     SimulationRunModel,
     SimulationScenarioModel,
+    DecisionRunModel,
     SchemaSnapshotModel,
     UploadJobModel,
     UserModel,

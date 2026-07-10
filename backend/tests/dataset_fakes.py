@@ -7,6 +7,8 @@ from dataclasses import replace
 from uuid import UUID, uuid4
 
 from app.domain.entities.dataset import Dataset
+from app.domain.entities.decision_run import DecisionRun
+from app.domain.entities.executive_report import ExecutiveReport
 from app.domain.entities.causal_analysis import CausalAnalysisRun
 from app.domain.entities.dag_version import DAGVersion
 from app.domain.entities.simulation_run import SimulationRun
@@ -19,6 +21,8 @@ from app.domain.entities.schema_snapshot import SchemaSnapshot
 from app.domain.entities.upload_job import UploadJob
 from app.domain.entities.validation_report import ValidationReport
 from app.domain.ports.storage_provider import StorageProvider, StoredObject
+from app.domain.repositories.decision_run_repository import DecisionRunRepository
+from app.domain.repositories.executive_report_repository import ExecutiveReportRepository
 from app.domain.repositories.dataset_file_repository import DatasetFileRepository
 from app.domain.entities.intelligence_report import IntelligenceReport
 from app.domain.repositories.intelligence_report_repository import IntelligenceReportRepository
@@ -54,6 +58,8 @@ class InMemoryDatasetStore:
         self.dag_versions: dict[UUID, DAGVersion] = {}
         self.simulation_scenarios: dict[UUID, SimulationScenario] = {}
         self.simulation_runs: dict[UUID, SimulationRun] = {}
+        self.decision_runs: dict[UUID, DecisionRun] = {}
+        self.executive_reports: dict[UUID, ExecutiveReport] = {}
 
     def dataset_repo(self) -> FakeDatasetRepository:
         return FakeDatasetRepository(self)
@@ -93,6 +99,12 @@ class InMemoryDatasetStore:
 
     def simulation_run_repo(self) -> FakeSimulationRunRepository:
         return FakeSimulationRunRepository(self)
+
+    def decision_run_repo(self) -> FakeDecisionRunRepository:
+        return FakeDecisionRunRepository(self)
+
+    def executive_report_repo(self) -> FakeExecutiveReportRepository:
+        return FakeExecutiveReportRepository(self)
 
 
 class FakeDatasetRepository(DatasetRepository):
@@ -564,3 +576,83 @@ class FakeSimulationRunRepository(SimulationRunRepository):
         rows.sort(key=lambda r: r.created_at, reverse=True)
         return rows[:limit]
 
+
+class FakeDecisionRunRepository(DecisionRunRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, run: DecisionRun) -> DecisionRun:
+        self._store.decision_runs[run.id] = run
+        return run
+
+    async def update(self, run: DecisionRun) -> DecisionRun:
+        self._store.decision_runs[run.id] = run
+        return run
+
+    async def get_by_id(
+        self, *, decision_id: UUID, organization_id: UUID
+    ) -> DecisionRun | None:
+        run = self._store.decision_runs.get(decision_id)
+        if run is None or run.organization_id != organization_id:
+            return None
+        return run
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[DecisionRun]:
+        rows = [
+            r for r in self._store.decision_runs.values()
+            if r.dataset_id == dataset_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+    async def list_for_version(
+        self, *, version_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[DecisionRun]:
+        rows = [
+            r for r in self._store.decision_runs.values()
+            if r.version_id == version_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+
+class FakeExecutiveReportRepository(ExecutiveReportRepository):
+    def __init__(self, store: InMemoryDatasetStore) -> None:
+        self._store = store
+
+    async def create(self, report: ExecutiveReport) -> ExecutiveReport:
+        self._store.executive_reports[report.id] = report
+        return report
+
+    async def update(self, report: ExecutiveReport) -> ExecutiveReport:
+        self._store.executive_reports[report.id] = report
+        return report
+
+    async def get_by_id(
+        self, *, report_id: UUID, organization_id: UUID
+    ) -> ExecutiveReport | None:
+        report = self._store.executive_reports.get(report_id)
+        if report is None or report.organization_id != organization_id:
+            return None
+        return report
+
+    async def list_for_dataset(
+        self, *, dataset_id: UUID, organization_id: UUID, limit: int = 50
+    ) -> list[ExecutiveReport]:
+        rows = [
+            r
+            for r in self._store.executive_reports.values()
+            if r.dataset_id == dataset_id and r.organization_id == organization_id
+        ]
+        rows.sort(key=lambda r: r.created_at, reverse=True)
+        return rows[:limit]
+
+    async def next_version_number(self, *, dataset_id: UUID, name: str) -> int:
+        existing = [
+            r
+            for r in self._store.executive_reports.values()
+            if r.dataset_id == dataset_id and r.name == name
+        ]
+        return len(existing) + 1

@@ -71,6 +71,14 @@ class Permission(StrEnum):
     SIMULATION_READ = "simulation:read"
     SIMULATION_CREATE = "simulation:create"
 
+    # Decision intelligence (Phase 8)
+    DECISION_READ = "decision:read"
+    DECISION_CREATE = "decision:create"
+
+    # Executive intelligence (Phase 9)
+    REPORT_READ = "report:read"
+    REPORT_CREATE = "report:create"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -97,6 +105,10 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.CAUSAL_CREATE,
             Permission.SIMULATION_READ,
             Permission.SIMULATION_CREATE,
+            Permission.DECISION_READ,
+            Permission.DECISION_CREATE,
+            Permission.REPORT_READ,
+            Permission.REPORT_CREATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -108,6 +120,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.STATISTICS_READ,
             Permission.CAUSAL_READ,
             Permission.SIMULATION_READ,
+            Permission.DECISION_READ,
+            Permission.REPORT_READ,
         }
     ),
 }

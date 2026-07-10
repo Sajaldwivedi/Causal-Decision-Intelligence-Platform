@@ -20,6 +20,13 @@ from app.presentation.api.v1.routers.simulations import router as simulations_ro
 from app.presentation.api.v1.routers.scenarios import router as scenarios_router
 from app.presentation.api.v1.routers.roi import router as roi_router
 from app.presentation.api.v1.routers.risk import router as risk_router
+from app.presentation.api.v1.routers.decisions import router as decisions_router
+from app.presentation.api.v1.routers.recommendations import router as recommendations_router
+from app.presentation.api.v1.routers.tradeoffs import router as tradeoffs_router
+from app.presentation.api.v1.routers.priorities import router as priorities_router
+from app.presentation.api.v1.routers.objectives import router as objectives_router
+from app.presentation.api.v1.routers.reports import router as reports_router
+from app.presentation.api.v1.routers.executive import router as executive_router
 from app.presentation.api.v1.routers.workspaces import router as workspaces_router
 
 api_v1_router = APIRouter()
@@ -36,3 +43,10 @@ api_v1_router.include_router(simulations_router)
 api_v1_router.include_router(scenarios_router)
 api_v1_router.include_router(roi_router)
 api_v1_router.include_router(risk_router)
+api_v1_router.include_router(decisions_router)
+api_v1_router.include_router(recommendations_router)
+api_v1_router.include_router(tradeoffs_router)
+api_v1_router.include_router(priorities_router)
+api_v1_router.include_router(objectives_router)
+api_v1_router.include_router(reports_router)
+api_v1_router.include_router(executive_router)

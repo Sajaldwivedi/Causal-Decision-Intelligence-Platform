@@ -64,9 +64,21 @@ const DatasetSimulationPage = lazy(() =>
   })),
 );
 
+const DatasetDecisionPage = lazy(() =>
+  import('@/pages/decision/dataset-decision-page').then((module) => ({
+    default: module.DatasetDecisionPage,
+  })),
+);
+
 const DatasetStatisticsPage = lazy(() =>
   import('@/pages/statistics/dataset-statistics-page').then((module) => ({
     default: module.DatasetStatisticsPage,
+  })),
+);
+
+const DatasetExecutivePage = lazy(() =>
+  import('@/pages/executive/dataset-executive-page').then((module) => ({
+    default: module.DatasetExecutivePage,
   })),
 );
 
@@ -132,6 +144,22 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DatasetUploadPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId/executive',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetExecutivePage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'datasets/:datasetId/decision',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <DatasetDecisionPage />
               </Suspense>
             ),
           },

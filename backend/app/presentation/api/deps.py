@@ -1117,3 +1117,219 @@ ListScenariosDep = Annotated[ListScenariosUseCase, Depends(get_list_scenarios_us
 GetScenarioDep = Annotated[GetScenarioUseCase, Depends(get_get_scenario_use_case)]
 CalculateROIDep = Annotated[CalculateROIUseCase, Depends(get_calculate_roi_use_case)]
 CalculateRiskDep = Annotated[CalculateRiskUseCase, Depends(get_calculate_risk_use_case)]
+
+# --- Decision intelligence (Phase 8) -----------------------------------------
+
+
+from app.application.services.decision.engine import DecisionEngine  # noqa: E402
+from app.application.use_cases.decision import (  # noqa: E402
+    GetDecisionUseCase,
+    GetPrioritiesUseCase,
+    GetRecommendationsUseCase,
+    GetTradeoffsUseCase,
+    ListDecisionHistoryUseCase,
+    ListObjectivesUseCase,
+    RunDecisionAnalysisUseCase,
+)
+from app.domain.repositories.decision_run_repository import DecisionRunRepository  # noqa: E402
+from app.infrastructure.database.repositories.decision_repositories import (  # noqa: E402
+    SqlAlchemyDecisionRunRepository,
+)
+
+
+def get_decision_run_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> DecisionRunRepository:
+    return SqlAlchemyDecisionRunRepository(session)
+
+
+def get_decision_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    causal_analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+) -> DecisionEngine:
+    return DecisionEngine(settings, decisions, simulations, causal_analyses)
+
+
+def get_run_decision_analysis_use_case(
+    engine: Annotated[DecisionEngine, Depends(get_decision_engine)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> RunDecisionAnalysisUseCase:
+    return RunDecisionAnalysisUseCase(
+        engine, simulations, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_decision_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetDecisionUseCase:
+    return GetDecisionUseCase(decisions, authorization)
+
+
+def get_list_decision_history_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListDecisionHistoryUseCase:
+    return ListDecisionHistoryUseCase(
+        decisions, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_list_objectives_use_case(
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListObjectivesUseCase:
+    return ListObjectivesUseCase(authorization)
+
+
+def get_get_recommendations_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetRecommendationsUseCase:
+    return GetRecommendationsUseCase(decisions, authorization)
+
+
+def get_get_tradeoffs_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetTradeoffsUseCase:
+    return GetTradeoffsUseCase(decisions, authorization)
+
+
+def get_get_priorities_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetPrioritiesUseCase:
+    return GetPrioritiesUseCase(decisions, authorization)
+
+
+RunDecisionAnalysisDep = Annotated[
+    RunDecisionAnalysisUseCase, Depends(get_run_decision_analysis_use_case)
+]
+GetDecisionDep = Annotated[GetDecisionUseCase, Depends(get_get_decision_use_case)]
+ListDecisionHistoryDep = Annotated[
+    ListDecisionHistoryUseCase, Depends(get_list_decision_history_use_case)
+]
+ListObjectivesDep = Annotated[ListObjectivesUseCase, Depends(get_list_objectives_use_case)]
+GetRecommendationsDep = Annotated[
+    GetRecommendationsUseCase, Depends(get_get_recommendations_use_case)
+]
+GetTradeoffsDep = Annotated[GetTradeoffsUseCase, Depends(get_get_tradeoffs_use_case)]
+GetPrioritiesDep = Annotated[GetPrioritiesUseCase, Depends(get_get_priorities_use_case)]
+
+
+# ---------------------------------------------------------------------------
+# Phase 9 — Executive Intelligence
+# ---------------------------------------------------------------------------
+from app.application.services.executive.engine import ExecutiveReportEngine  # noqa: E402
+from app.application.use_cases.executive import (  # noqa: E402
+    ExportExecutiveReportUseCase,
+    GenerateExecutiveReportUseCase,
+    GetExecutiveDashboardUseCase,
+    GetExecutiveReportUseCase,
+    ListExecutiveReportsUseCase,
+)
+from app.domain.repositories.executive_report_repository import (  # noqa: E402
+    ExecutiveReportRepository,
+)
+from app.infrastructure.database.repositories.executive_repositories import (  # noqa: E402
+    SqlAlchemyExecutiveReportRepository,
+)
+
+
+def get_executive_report_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ExecutiveReportRepository:
+    return SqlAlchemyExecutiveReportRepository(session)
+
+
+def get_executive_report_engine(
+    settings: Annotated[Settings, Depends(get_settings)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    causal_analyses: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+) -> ExecutiveReportEngine:
+    return ExecutiveReportEngine(settings, reports, decisions, simulations, causal_analyses)
+
+
+def get_generate_executive_report_use_case(
+    engine: Annotated[ExecutiveReportEngine, Depends(get_executive_report_engine)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GenerateExecutiveReportUseCase:
+    return GenerateExecutiveReportUseCase(
+        engine, decisions, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_get_executive_report_use_case(
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetExecutiveReportUseCase:
+    return GetExecutiveReportUseCase(reports, authorization)
+
+
+def get_list_executive_reports_use_case(
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListExecutiveReportsUseCase:
+    return ListExecutiveReportsUseCase(
+        reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+def get_export_executive_report_use_case(
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ExportExecutiveReportUseCase:
+    return ExportExecutiveReportUseCase(reports, authorization)
+
+
+def get_executive_dashboard_use_case(
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    versions: Annotated[DatasetVersionRepository, Depends(get_dataset_version_repository)],
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    workspaces: Annotated[WorkspaceRepository, Depends(get_workspace_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetExecutiveDashboardUseCase:
+    return GetExecutiveDashboardUseCase(
+        decisions, reports, datasets, versions, projects, workspaces, authorization
+    )
+
+
+GenerateExecutiveReportDep = Annotated[
+    GenerateExecutiveReportUseCase, Depends(get_generate_executive_report_use_case)
+]
+GetExecutiveReportDep = Annotated[
+    GetExecutiveReportUseCase, Depends(get_get_executive_report_use_case)
+]
+ListExecutiveReportsDep = Annotated[
+    ListExecutiveReportsUseCase, Depends(get_list_executive_reports_use_case)
+]
+ExportExecutiveReportDep = Annotated[
+    ExportExecutiveReportUseCase, Depends(get_export_executive_report_use_case)
+]
+GetExecutiveDashboardDep = Annotated[
+    GetExecutiveDashboardUseCase, Depends(get_executive_dashboard_use_case)
+]

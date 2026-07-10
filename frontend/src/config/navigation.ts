@@ -34,8 +34,8 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
     label: 'Recommendations',
     to: '/app/recommendations',
     icon: Lightbulb,
-    enabled: false,
+    enabled: true,
     feature: 'recommendations',
   },
-  { label: 'Reports', to: '/app/reports', icon: GitBranch, enabled: false, feature: 'reports' },
+  { label: 'Reports', to: '/app/datasets', icon: GitBranch, enabled: true, feature: 'reports' },
 ] as const;
