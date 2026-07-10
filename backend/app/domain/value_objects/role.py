@@ -85,6 +85,13 @@ class Permission(StrEnum):
     SESSION_CREATE = "session:create"
     SESSION_UPDATE = "session:update"
 
+    # Enterprise infrastructure (Phase 11)
+    JOB_READ = "job:read"
+    JOB_CREATE = "job:create"
+    JOB_CANCEL = "job:cancel"
+    INFRA_READ = "infra:read"
+    INFRA_MANAGE = "infra:manage"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -119,6 +126,10 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.SESSION_READ,
             Permission.SESSION_CREATE,
             Permission.SESSION_UPDATE,
+            Permission.JOB_READ,
+            Permission.JOB_CREATE,
+            Permission.JOB_CANCEL,
+            Permission.INFRA_READ,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -134,6 +145,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.REPORT_READ,
             Permission.WORKSPACE_SEARCH,
             Permission.SESSION_READ,
+            Permission.JOB_READ,
+            Permission.INFRA_READ,
         }
     ),
 }

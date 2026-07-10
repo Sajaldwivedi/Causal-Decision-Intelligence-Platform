@@ -84,3 +84,8 @@ class LocalStorageProvider(StorageProvider):
     async def exists(self, *, key: str) -> bool:
         path = self._resolve_key(key)
         return await asyncio.to_thread(path.is_file)
+
+    async def health_check(self) -> None:
+        exists = await asyncio.to_thread(self._base.exists)
+        if not exists:
+            raise OSError("Storage root is not accessible.")

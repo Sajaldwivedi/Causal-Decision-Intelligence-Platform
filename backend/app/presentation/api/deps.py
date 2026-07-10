@@ -136,11 +136,16 @@ async def get_db_session(
 def get_health_probes(
     database: Annotated[Database, Depends(get_database)],
     redis: Annotated[RedisClient, Depends(get_redis)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> list[HealthProbe]:
     """Assemble the set of dependency probes to include in readiness checks."""
+    from app.infrastructure.storage import LocalStorageProvider
+    from app.infrastructure.storage.health import StorageHealthProbe
+
     return [
         DatabaseHealthProbe(database.engine),
         RedisHealthProbe(redis.client),
+        StorageHealthProbe(LocalStorageProvider(settings)),
     ]
 
 
@@ -1564,3 +1569,244 @@ CompareSessionsDep = Annotated[CompareSessionsUseCase, Depends(get_compare_sessi
 ListWorkspaceActivityDep = Annotated[
     ListWorkspaceActivityUseCase, Depends(get_list_workspace_activity_use_case)
 ]
+
+
+# ---------------------------------------------------------------------------
+# Phase 11 — Enterprise Analytics Infrastructure
+# ---------------------------------------------------------------------------
+from app.application.services.infrastructure.cache_service import (  # noqa: E402
+    AnalyticsCacheService,
+)
+from app.application.services.infrastructure.execution_monitor import (  # noqa: E402
+    ExecutionMonitor,
+)
+from app.application.services.infrastructure.job_orchestrator import (  # noqa: E402
+    JobOrchestrator,
+)
+from app.application.services.infrastructure.metrics_service import (  # noqa: E402
+    InfrastructureMetricsService,
+    MetricsCollector,
+    metrics_collector,
+)
+from app.application.services.infrastructure.queue_manager import QueueManager  # noqa: E402
+from app.application.use_cases.infrastructure import (  # noqa: E402
+    CancelAnalyticsJobUseCase,
+    GetAnalyticsJobUseCase,
+    GetCacheStatsUseCase,
+    GetInfrastructureMetricsUseCase,
+    GetQueueStatusUseCase,
+    InvalidateDatasetCacheUseCase,
+    ListAnalyticsJobsUseCase,
+    RetryAnalyticsJobUseCase,
+    SubmitAnalyticsJobUseCase,
+)
+from app.domain.ports.cache_store import CacheStorePort  # noqa: E402
+from app.domain.ports.job_queue import JobQueuePort  # noqa: E402
+from app.domain.repositories.analytics_job_repository import (  # noqa: E402
+    AnalyticsJobRepository,
+)
+from app.infrastructure.cache.in_memory_cache_store import InMemoryCacheStore  # noqa: E402
+from app.infrastructure.cache.redis_cache_store import RedisCacheStore  # noqa: E402
+from app.infrastructure.database.repositories.analytics_job_repository import (  # noqa: E402
+    SqlAlchemyAnalyticsJobRepository,
+)
+from app.infrastructure.queue.in_memory_job_queue import InMemoryJobQueue  # noqa: E402
+from app.infrastructure.queue.redis_job_queue import RedisJobQueue  # noqa: E402
+
+
+def _resolve_job_queue(request: Request) -> JobQueuePort:
+    if getattr(request.app.state, "job_queue", None) is None:
+        if getattr(request.app.state, "redis", None) is None:
+            request.app.state.job_queue = InMemoryJobQueue()
+        else:
+            redis = get_redis(request)
+            request.app.state.job_queue = RedisJobQueue(redis.client)
+    return request.app.state.job_queue
+
+
+def _resolve_cache_store(request: Request) -> CacheStorePort:
+    if getattr(request.app.state, "cache_store", None) is None:
+        if getattr(request.app.state, "redis", None) is None:
+            request.app.state.cache_store = InMemoryCacheStore()
+        else:
+            redis = get_redis(request)
+            request.app.state.cache_store = RedisCacheStore(redis.client)
+    return request.app.state.cache_store
+
+
+def get_analytics_job_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AnalyticsJobRepository:
+    return SqlAlchemyAnalyticsJobRepository(session)
+
+
+def get_job_queue(request: Request) -> JobQueuePort:
+    return _resolve_job_queue(request)
+
+
+def get_cache_store(request: Request) -> CacheStorePort:
+    return _resolve_cache_store(request)
+
+
+def get_analytics_cache_service(
+    store: Annotated[CacheStorePort, Depends(get_cache_store)],
+) -> AnalyticsCacheService:
+    return AnalyticsCacheService(store)
+
+
+def get_execution_monitor() -> ExecutionMonitor:
+    return ExecutionMonitor()
+
+
+def get_metrics_collector() -> MetricsCollector:
+    return metrics_collector
+
+
+def get_job_orchestrator(
+    jobs: Annotated[AnalyticsJobRepository, Depends(get_analytics_job_repository)],
+    queue: Annotated[JobQueuePort, Depends(get_job_queue)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> JobOrchestrator:
+    return JobOrchestrator(jobs, queue, max_retries=settings.job_max_retries)
+
+
+def get_queue_manager(
+    queue: Annotated[JobQueuePort, Depends(get_job_queue)],
+) -> QueueManager:
+    return QueueManager(queue)
+
+
+def get_infrastructure_metrics_service(
+    jobs: Annotated[AnalyticsJobRepository, Depends(get_analytics_job_repository)],
+    queue: Annotated[JobQueuePort, Depends(get_job_queue)],
+    cache: Annotated[AnalyticsCacheService, Depends(get_analytics_cache_service)],
+    collector: Annotated[MetricsCollector, Depends(get_metrics_collector)],
+) -> InfrastructureMetricsService:
+    return InfrastructureMetricsService(jobs, queue, cache, collector)
+
+
+# ---------------------------------------------------------------------------
+# Phase 12 — Production Hardening
+# ---------------------------------------------------------------------------
+from app.application.services.audit.audit_service import AuditService  # noqa: E402
+from app.infrastructure.secrets.env_secrets_provider import EnvSecretsProvider  # noqa: E402
+from app.infrastructure.resilience.in_memory_circuit_breaker import (  # noqa: E402
+    InMemoryCircuitBreaker,
+)
+
+
+def get_audit_service(
+    audit_logs: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> AuditService:
+    return AuditService(audit_logs)
+
+
+def get_secrets_provider() -> EnvSecretsProvider:
+    return EnvSecretsProvider()
+
+
+def get_circuit_breaker(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> InMemoryCircuitBreaker:
+    return InMemoryCircuitBreaker(
+        failure_threshold=settings.circuit_breaker_failure_threshold,
+        recovery_timeout_seconds=settings.circuit_breaker_recovery_seconds,
+    )
+
+
+# Re-wire infrastructure use cases that now require AuditService
+def get_submit_analytics_job_use_case(
+    orchestrator: Annotated[JobOrchestrator, Depends(get_job_orchestrator)],
+    monitor: Annotated[ExecutionMonitor, Depends(get_execution_monitor)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> SubmitAnalyticsJobUseCase:
+    return SubmitAnalyticsJobUseCase(orchestrator, monitor, datasets, authorization, audit)
+
+
+def get_cancel_analytics_job_use_case(
+    orchestrator: Annotated[JobOrchestrator, Depends(get_job_orchestrator)],
+    monitor: Annotated[ExecutionMonitor, Depends(get_execution_monitor)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> CancelAnalyticsJobUseCase:
+    return CancelAnalyticsJobUseCase(orchestrator, monitor, authorization, audit)
+
+
+def get_retry_analytics_job_use_case(
+    orchestrator: Annotated[JobOrchestrator, Depends(get_job_orchestrator)],
+    monitor: Annotated[ExecutionMonitor, Depends(get_execution_monitor)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> RetryAnalyticsJobUseCase:
+    return RetryAnalyticsJobUseCase(orchestrator, monitor, authorization, audit)
+
+
+def get_invalidate_dataset_cache_use_case(
+    cache: Annotated[AnalyticsCacheService, Depends(get_analytics_cache_service)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> InvalidateDatasetCacheUseCase:
+    return InvalidateDatasetCacheUseCase(cache, datasets, authorization, audit)
+
+
+def get_list_analytics_jobs_use_case(
+    jobs: Annotated[AnalyticsJobRepository, Depends(get_analytics_job_repository)],
+    monitor: Annotated[ExecutionMonitor, Depends(get_execution_monitor)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListAnalyticsJobsUseCase:
+    return ListAnalyticsJobsUseCase(jobs, monitor, authorization)
+
+
+def get_get_analytics_job_use_case(
+    orchestrator: Annotated[JobOrchestrator, Depends(get_job_orchestrator)],
+    monitor: Annotated[ExecutionMonitor, Depends(get_execution_monitor)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetAnalyticsJobUseCase:
+    return GetAnalyticsJobUseCase(orchestrator, monitor, authorization)
+
+
+def get_infrastructure_metrics_use_case(
+    metrics: Annotated[InfrastructureMetricsService, Depends(get_infrastructure_metrics_service)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetInfrastructureMetricsUseCase:
+    return GetInfrastructureMetricsUseCase(metrics, authorization)
+
+
+def get_cache_stats_use_case(
+    cache: Annotated[AnalyticsCacheService, Depends(get_analytics_cache_service)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetCacheStatsUseCase:
+    return GetCacheStatsUseCase(cache, authorization)
+
+
+def get_queue_status_use_case(
+    queue: Annotated[QueueManager, Depends(get_queue_manager)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetQueueStatusUseCase:
+    return GetQueueStatusUseCase(queue, authorization)
+
+
+SubmitAnalyticsJobDep = Annotated[
+    SubmitAnalyticsJobUseCase, Depends(get_submit_analytics_job_use_case)
+]
+ListAnalyticsJobsDep = Annotated[
+    ListAnalyticsJobsUseCase, Depends(get_list_analytics_jobs_use_case)
+]
+GetAnalyticsJobDep = Annotated[GetAnalyticsJobUseCase, Depends(get_get_analytics_job_use_case)]
+CancelAnalyticsJobDep = Annotated[
+    CancelAnalyticsJobUseCase, Depends(get_cancel_analytics_job_use_case)
+]
+RetryAnalyticsJobDep = Annotated[
+    RetryAnalyticsJobUseCase, Depends(get_retry_analytics_job_use_case)
+]
+GetInfrastructureMetricsDep = Annotated[
+    GetInfrastructureMetricsUseCase, Depends(get_infrastructure_metrics_use_case)
+]
+GetCacheStatsDep = Annotated[GetCacheStatsUseCase, Depends(get_cache_stats_use_case)]
+InvalidateDatasetCacheDep = Annotated[
+    InvalidateDatasetCacheUseCase, Depends(get_invalidate_dataset_cache_use_case)
+]
+GetQueueStatusDep = Annotated[GetQueueStatusUseCase, Depends(get_queue_status_use_case)]

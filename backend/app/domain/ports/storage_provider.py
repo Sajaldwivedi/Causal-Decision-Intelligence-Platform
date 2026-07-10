@@ -48,3 +48,7 @@ class StorageProvider(ABC):
 
     @abstractmethod
     async def exists(self, *, key: str) -> bool: ...
+
+    async def health_check(self) -> None:
+        """Verify storage backend is reachable. Override per adapter."""
+        return None

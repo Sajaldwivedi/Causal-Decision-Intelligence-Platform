@@ -18,6 +18,7 @@ from app.infrastructure.database.base import Base
 
 # Import ORM model modules here so their tables register on ``Base.metadata``.
 from app.infrastructure.database.models import (  # noqa: F401
+    AnalyticsJobModel,
     AuditLogModel,
     DatasetFileModel,
     DatasetModel,

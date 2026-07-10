@@ -1,5 +1,6 @@
 """SQLAlchemy ORM models — import all models here for Alembic autogenerate."""
 
+from app.infrastructure.database.models.analytics_job import AnalyticsJobModel
 from app.infrastructure.database.models.dataset import DatasetModel
 from app.infrastructure.database.models.dataset_file import DatasetFileModel
 from app.infrastructure.database.models.dataset_statistics import DatasetStatisticsModel
@@ -25,6 +26,7 @@ from app.infrastructure.database.models.user import UserModel
 from app.infrastructure.database.models.workspace import WorkspaceModel
 
 __all__ = [
+    "AnalyticsJobModel",
     "AuditLogModel",
     "CausalAnalysisRunModel",
     "DAGVersionModel",

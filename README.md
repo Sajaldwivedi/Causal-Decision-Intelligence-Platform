@@ -16,7 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 10 — Unified Decision Workspace.** Decision sessions, analysis canvas, global search, knowledge timeline, session comparison, and command palette — the primary interface for end-to-end causal decision intelligence.
+> **Status: Phase 12 — Production Hardening.** Enterprise API security, strengthened RBAC, audit system, request tracing, reliability patterns, failure recovery, hardened frontend, and operational documentation.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -141,6 +141,14 @@ make lint && make test          # backend + frontend gates
 - [Decision intelligence engine (Phase 8)](docs/decision-engine.md)
 - [Executive intelligence layer (Phase 9)](docs/executive-intelligence.md)
 - [Unified decision workspace (Phase 10)](docs/decision-workspace.md)
+- [Enterprise infrastructure (Phase 11)](docs/infrastructure.md)
+- [Caching strategy](docs/caching-strategy.md)
+- [Security guide (Phase 12)](docs/security.md)
+- [API governance](docs/api-governance.md)
+- [Reliability guide](docs/reliability.md)
+- [Observability guide](docs/observability.md)
+- [Threat model](docs/threat-model.md)
+- [Operational runbook](docs/operational-runbook.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

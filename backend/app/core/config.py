@@ -169,6 +169,43 @@ class Settings(BaseSettings):
         description="Max rows sampled for statistical analysis.",
     )
 
+    # --- Enterprise infrastructure (Phase 11) --------------------------------
+    worker_enabled: bool = Field(
+        default=False,
+        description="Start background worker in application lifespan.",
+    )
+    worker_poll_interval_seconds: float = Field(
+        default=1.0,
+        ge=0.1,
+        le=60.0,
+        description="Background worker queue poll interval.",
+    )
+    job_max_retries: int = Field(default=3, ge=0, le=10)
+    slow_query_threshold_ms: float = Field(
+        default=500.0,
+        ge=50.0,
+        description="Threshold for slow query detection metrics.",
+    )
+    cache_enabled: bool = Field(
+        default=True,
+        description="Enable analytics result caching via Redis.",
+    )
+
+    # --- Production hardening (Phase 12) -------------------------------------
+    api_rate_limit: str = Field(
+        default="200/minute",
+        description="Global API rate limit (slowapi format).",
+    )
+    max_request_body_bytes: int = Field(
+        default=10_485_760,
+        ge=1024,
+        description="Maximum HTTP request body size (default 10 MiB).",
+    )
+    idempotency_enabled: bool = Field(default=True)
+    idempotency_ttl_seconds: int = Field(default=86_400, ge=60, le=604_800)
+    circuit_breaker_failure_threshold: int = Field(default=5, ge=1, le=50)
+    circuit_breaker_recovery_seconds: float = Field(default=30.0, ge=5.0, le=600.0)
+
     @property
     def quality_score_weights(self) -> dict[str, float]:
         return {

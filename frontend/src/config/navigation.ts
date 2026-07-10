@@ -3,6 +3,7 @@ import {
   BarChart3,
   Database,
   FlaskConical,
+  Gauge,
   GitBranch,
   LayoutDashboard,
   Lightbulb,
@@ -38,4 +39,5 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
     feature: 'recommendations',
   },
   { label: 'Reports', to: '/app/datasets', icon: GitBranch, enabled: true, feature: 'reports' },
+  { label: 'Infrastructure', to: '/app/infrastructure', icon: Gauge, enabled: true, feature: 'infrastructure' },
 ] as const;

@@ -1,6 +1,7 @@
 import { env } from '@/config/env';
-import { getAccessToken, setAccessToken } from '@/features/auth/session';
+import { getAccessToken, setAccessToken, clearSession } from '@/features/auth/session';
 import type { AuthResult } from '@/features/auth/types';
+import { toast } from 'sonner';
 
 /** Error thrown for non-2xx API responses, carrying the parsed envelope. */
 export class ApiError extends Error {
@@ -98,11 +99,18 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     const refreshed = await tryRefreshSession();
     if (refreshed) {
       response = await doFetch();
+    } else {
+      clearSession();
+      toast.error('Session expired. Please sign in again.');
     }
   }
 
   if (!response.ok) {
-    throw await parseError(response, requestId);
+    const apiError = await parseError(response, requestId);
+    if (apiError.status === 403) {
+      toast.error(apiError.message);
+    }
+    throw apiError;
   }
 
   if (response.status === 204) {

@@ -94,6 +94,12 @@ const DatasetIntelligencePage = lazy(() =>
   })),
 );
 
+const InfrastructureDashboardPage = lazy(() =>
+  import('@/pages/infrastructure/infrastructure-dashboard-page').then((module) => ({
+    default: module.InfrastructureDashboardPage,
+  })),
+);
+
 /** Application route table. App routes are lazy-loaded to keep the marketing bundle lean. */
 export const router = createBrowserRouter([
   {
@@ -222,6 +228,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <DashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'infrastructure',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <InfrastructureDashboardPage />
               </Suspense>
             ),
           },

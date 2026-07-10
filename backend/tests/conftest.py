@@ -20,6 +20,7 @@ from app.shared.exceptions import BusinessValidationError, DelphiError, NotFound
 from tests.fakes import FakeHealthProbe
 from tests.identity_fakes import InMemoryIdentityStore
 from tests.dataset_fakes import InMemoryDatasetStore
+from tests.infrastructure_fakes import InMemoryInfrastructureStore
 
 
 @pytest.fixture(autouse=True)
@@ -39,6 +40,8 @@ def settings() -> Settings:
         log_format=LogFormat.CONSOLE,
         cors_origins=[],
         auth_rate_limit="1000/minute",
+        api_rate_limit="10000/minute",
+        max_request_body_bytes=10_485_760,
     )
 
 
@@ -118,9 +121,15 @@ def dataset_store() -> InMemoryDatasetStore:
 
 
 @pytest.fixture
+def infrastructure_store() -> InMemoryInfrastructureStore:
+    return InMemoryInfrastructureStore()
+
+
+@pytest.fixture
 def dataset_app(
     identity_app: FastAPI,
     dataset_store: InMemoryDatasetStore,
+    infrastructure_store: InMemoryInfrastructureStore,
     settings: Settings,
     tmp_path,
 ) -> FastAPI:
@@ -178,6 +187,10 @@ def dataset_app(
     identity_app.dependency_overrides[deps.get_session_activity_repository] = (
         lambda: dataset_store.session_activity_repo()
     )
+    infra = infrastructure_store
+    identity_app.dependency_overrides[deps.get_analytics_job_repository] = lambda: infra.job_repo()
+    identity_app.state.job_queue = infra.queue
+    identity_app.state.cache_store = infra.cache
     return identity_app
 
 
