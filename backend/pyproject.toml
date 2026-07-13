@@ -23,12 +23,12 @@ authors = [{ name = "Delphi Engineering" }]
 dependencies = [
     # --- Web framework & server ---------------------------------------------
     "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.34.0",
+    "uvicorn[standard]>=0.51.0",
     # --- Configuration & validation -----------------------------------------
     "pydantic>=2.9.0",
     "pydantic-settings>=2.5.0",
     # --- Persistence ---------------------------------------------------------
-    "sqlalchemy[asyncio]>=2.0.36",
+    "sqlalchemy[asyncio]>=2.0.51",
     "asyncpg>=0.30.0",
     "alembic>=1.14.0",
     # --- Cache / key-value ---------------------------------------------------
@@ -45,7 +45,7 @@ dependencies = [
     "fastexcel>=0.14.0",
     "python-multipart>=0.0.20",
     # --- Statistical analysis (Phase 5) ----------------------------------------
-    "numpy>=2.1.0",
+    "numpy>=2.5.1",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
     # --- Causal inference (Phase 6) --------------------------------------------
@@ -60,7 +60,7 @@ dependencies = [
 analytics = [
     "polars>=1.12.0",
     "duckdb>=1.1.0",
-    "numpy>=2.1.0",
+    "numpy>=2.5.1",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
 ]
@@ -71,9 +71,9 @@ dev = [
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=6.0.0",
     "httpx>=0.28.0",
-    "ruff>=0.12.0",
+    "ruff>=0.15.21",
     "black>=25.1.0",
-    "mypy>=1.16.0",
+    "mypy>=2.3.0",
     "pre-commit>=4.0.0",
 ]
 
