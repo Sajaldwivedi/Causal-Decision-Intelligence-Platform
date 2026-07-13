@@ -206,6 +206,13 @@ class Settings(BaseSettings):
     circuit_breaker_failure_threshold: int = Field(default=5, ge=1, le=50)
     circuit_breaker_recovery_seconds: float = Field(default=30.0, ge=5.0, le=600.0)
 
+    # --- AI Decision Copilot (Phase 13) --------------------------------------
+    llm_provider: str = Field(default="mock", description="LLM provider: mock, openai, anthropic, etc.")
+    llm_model: str = Field(default="gpt-4o-mini")
+    llm_base_url: str = Field(default="https://api.openai.com/v1")
+    openai_api_key: str | None = Field(default=None, description="OpenAI API key when provider=openai.")
+    copilot_max_tokens: int = Field(default=2048, ge=256, le=8192)
+
     @property
     def quality_score_weights(self) -> dict[str, float]:
         return {

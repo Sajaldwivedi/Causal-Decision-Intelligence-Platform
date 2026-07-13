@@ -40,6 +40,8 @@ from app.infrastructure.database.models import (  # noqa: F401
     UserModel,
     ValidationReportModel,
     WorkspaceModel,
+    CopilotConversationModel,
+    CopilotMessageModel,
 )
 
 config = context.config

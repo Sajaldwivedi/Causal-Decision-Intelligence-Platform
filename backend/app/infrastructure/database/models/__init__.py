@@ -24,10 +24,14 @@ from app.infrastructure.database.models.project import ProjectModel
 from app.infrastructure.database.models.refresh_token import RefreshTokenModel
 from app.infrastructure.database.models.user import UserModel
 from app.infrastructure.database.models.workspace import WorkspaceModel
+from app.infrastructure.database.models.copilot_conversation import CopilotConversationModel
+from app.infrastructure.database.models.copilot_message import CopilotMessageModel
 
 __all__ = [
     "AnalyticsJobModel",
     "AuditLogModel",
+    "CopilotConversationModel",
+    "CopilotMessageModel",
     "CausalAnalysisRunModel",
     "DAGVersionModel",
     "SimulationRunModel",

@@ -50,6 +50,8 @@ dependencies = [
     "statsmodels>=0.14.0",
     # --- Causal inference (Phase 6) --------------------------------------------
     "networkx>=3.4.0",
+    # --- AI Copilot (Phase 13) -------------------------------------------------
+    "httpx>=0.28.0",
 ]
 
 [project.optional-dependencies]

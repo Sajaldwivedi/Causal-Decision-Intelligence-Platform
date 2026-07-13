@@ -92,6 +92,10 @@ class Permission(StrEnum):
     INFRA_READ = "infra:read"
     INFRA_MANAGE = "infra:manage"
 
+    # AI Decision Copilot (Phase 13)
+    COPILOT_READ = "copilot:read"
+    COPILOT_CREATE = "copilot:create"
+
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: frozenset(Permission),
@@ -130,6 +134,8 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.JOB_CREATE,
             Permission.JOB_CANCEL,
             Permission.INFRA_READ,
+            Permission.COPILOT_READ,
+            Permission.COPILOT_CREATE,
         }
     ),
     MembershipRole.VIEWER: frozenset(
@@ -147,6 +153,7 @@ ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
             Permission.SESSION_READ,
             Permission.JOB_READ,
             Permission.INFRA_READ,
+            Permission.COPILOT_READ,
         }
     ),
 }

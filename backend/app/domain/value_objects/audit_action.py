@@ -37,6 +37,10 @@ class AuditAction(StrEnum):
     JOB_RETRIED = "job.retried"
     CACHE_INVALIDATED = "cache.invalidated"
 
+    # AI Copilot (Phase 13)
+    COPILOT_CONVERSATION_CREATED = "copilot.conversation_created"
+    COPILOT_MESSAGE_SENT = "copilot.message_sent"
+
     # Security
     AUTHORIZATION_DENIED = "security.authorization_denied"
     RATE_LIMIT_EXCEEDED = "security.rate_limit_exceeded"
