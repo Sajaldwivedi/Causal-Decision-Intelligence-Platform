@@ -63,7 +63,7 @@ export function DatasetUploadPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Upload dataset</h2>
+        <h2 className="text-display text-2xl sm:text-[1.75rem]">Upload dataset</h2>
         <p className="text-muted-foreground mt-1 text-sm">CSV, Excel (.xlsx), or Parquet.</p>
       </div>
 

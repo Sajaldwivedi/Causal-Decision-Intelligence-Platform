@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { registerChartTheme } from '@/lib/chart-theme';
+
 import { THEME_STORAGE_KEY, ThemeContext, type Theme, type ThemeContextValue } from './theme';
 
 interface ThemeProviderProps {
@@ -32,6 +34,8 @@ export function ThemeProvider({ children, defaultTheme = 'dark' }: ThemeProvider
     const effective = theme === 'system' ? getSystemTheme() : theme;
     setResolvedTheme(effective);
     root.classList.toggle('dark', effective === 'dark');
+    // Charts read design tokens at registration; refresh on theme change.
+    registerChartTheme();
   }, [theme]);
 
   useEffect(() => {

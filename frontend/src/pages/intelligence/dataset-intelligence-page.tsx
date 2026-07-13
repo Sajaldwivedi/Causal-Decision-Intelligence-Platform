@@ -41,8 +41,8 @@ function CorrelationHeatmap({ report }: { report: IntelligenceReport }) {
   const correlations = report.correlations as {
     heatmap?: { columns: string[]; values: (number | null)[][] };
   };
-  const columns = correlations.heatmap?.columns ?? [];
-  const values = correlations.heatmap?.values ?? [];
+  const columns = useMemo(() => correlations.heatmap?.columns ?? [], [correlations]);
+  const values = useMemo(() => correlations.heatmap?.values ?? [], [correlations]);
 
   const option = useMemo(
     () => ({
@@ -57,7 +57,8 @@ function CorrelationHeatmap({ report }: { report: IntelligenceReport }) {
         orient: 'horizontal',
         left: 'center',
         bottom: 0,
-        inRange: { color: ['#3b82f6', '#f8fafc', '#ef4444'] },
+        // Diverging correlation scale: slate (−) → paper → vermilion (+).
+        inRange: { color: ['#516b8f', '#f4f2ee', '#c2410c'] },
       },
       series: [
         {
@@ -76,7 +77,7 @@ function CorrelationHeatmap({ report }: { report: IntelligenceReport }) {
     return <p className="text-muted-foreground text-sm">Not enough numeric columns for a heatmap.</p>;
   }
 
-  return <ReactECharts option={option} style={{ height: 360 }} />;
+  return <ReactECharts option={option} theme="delphi" style={{ height: 360 }} />;
 }
 
 function displayText(value: unknown): string {
@@ -99,11 +100,11 @@ function DistributionChart({ dist }: { dist: Record<string, unknown> }) {
       tooltip: { trigger: 'axis' },
       xAxis: { type: 'category', data: labels, axisLabel: { rotate: 30, fontSize: 9 } },
       yAxis: { type: 'value' },
-      series: [{ type: 'bar', data: histogram.counts, itemStyle: { color: '#6366f1' } }],
+      series: [{ type: 'bar', data: histogram.counts }],
     };
   }, [column, histogram]);
 
-  return <ReactECharts option={option} style={{ height: 260 }} />;
+  return <ReactECharts option={option} theme="delphi" style={{ height: 260 }} />;
 }
 
 function ColumnTable({ columns, filter }: { columns: ColumnIntelligence[]; filter: string }) {
@@ -163,7 +164,7 @@ export function DatasetIntelligencePage() {
         <div>
           <div className="flex items-center gap-2">
             <Brain className="size-5" />
-            <h1 className="text-2xl font-semibold">Data Intelligence</h1>
+            <h1 className="text-display text-2xl sm:text-[1.75rem]">Data Intelligence</h1>
           </div>
           <p className="text-muted-foreground mt-1 text-sm">
             Automated data understanding — quality, structure, relationships, and analytical readiness.

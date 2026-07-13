@@ -38,7 +38,7 @@ export function OrganizationSelectorPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Choose an organization</h2>
+        <h2 className="text-display text-2xl sm:text-[1.75rem]">Choose an organization</h2>
         <p className="text-muted-foreground mt-1 text-sm">
           Organizations are the top-level tenant boundary for workspaces and projects.
         </p>

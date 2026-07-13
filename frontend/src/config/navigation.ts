@@ -1,13 +1,12 @@
 import type { ComponentType } from 'react';
 import {
-  BarChart3,
+  Bot,
   Database,
   FlaskConical,
   Gauge,
   GitBranch,
   LayoutDashboard,
   Lightbulb,
-  Microscope,
   Network,
   Sigma,
 } from 'lucide-react';
@@ -18,26 +17,97 @@ export interface NavItem {
   icon: ComponentType<{ className?: string }>;
   /** Future modules are shown but disabled until their phase ships. */
   enabled: boolean;
-  /** Reserved for Phase 2 RBAC / feature flags. */
+  /**
+   * Dataset-scoped stages route to the dataset list ("choose a dataset first").
+   * Only the canonical owner of a path shows the active state.
+   */
+  canonical?: boolean;
+  /** Reserved for RBAC / feature flags. */
   feature?: string;
 }
 
-/** Sidebar navigation mirrors the platform roadmap. */
-export const APP_NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Workspace', to: '/app/datasets', icon: LayoutDashboard, enabled: true, feature: 'workspace' },
-  { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: true, feature: 'datasets' },
-  { label: 'Statistics', to: '/app/datasets', icon: Sigma, enabled: true, feature: 'statistics' },
-  { label: 'Profiling', to: '/app/profiling', icon: Microscope, enabled: false, feature: 'profiling' },
-  { label: 'Exploration', to: '/app/eda', icon: BarChart3, enabled: false, feature: 'eda' },
-  { label: 'Causal Inference', to: '/app/causal', icon: Network, enabled: true, feature: 'causal' },
-  { label: 'Simulation', to: '/app/simulation', icon: FlaskConical, enabled: true, feature: 'simulation' },
+export interface NavGroup {
+  label: string;
+  items: readonly NavItem[];
+}
+
+/**
+ * Sidebar navigation, grouped by intent rather than feature list — mirroring
+ * the analytical pipeline: Workspace (where work lives), Analyze (the
+ * evidence pipeline), Decide (evidence into action), Operate (running it).
+ */
+export const APP_NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: 'Recommendations',
-    to: '/app/recommendations',
-    icon: Lightbulb,
-    enabled: true,
-    feature: 'recommendations',
+    label: 'Workspace',
+    items: [
+      { label: 'Overview', to: '/app/overview', icon: LayoutDashboard, enabled: true, feature: 'workspace' },
+      { label: 'Datasets', to: '/app/datasets', icon: Database, enabled: true, feature: 'datasets' },
+    ],
   },
-  { label: 'Reports', to: '/app/datasets', icon: GitBranch, enabled: true, feature: 'reports' },
-  { label: 'Infrastructure', to: '/app/infrastructure', icon: Gauge, enabled: true, feature: 'infrastructure' },
+  {
+    label: 'Analyze',
+    items: [
+      {
+        label: 'Statistics',
+        to: '/app/datasets',
+        icon: Sigma,
+        enabled: true,
+        canonical: false,
+        feature: 'statistics',
+      },
+      {
+        label: 'Causal Inference',
+        to: '/app/datasets',
+        icon: Network,
+        enabled: true,
+        canonical: false,
+        feature: 'causal',
+      },
+      {
+        label: 'Simulation',
+        to: '/app/datasets',
+        icon: FlaskConical,
+        enabled: true,
+        canonical: false,
+        feature: 'simulation',
+      },
+    ],
+  },
+  {
+    label: 'Decide',
+    items: [
+      {
+        label: 'Recommendations',
+        to: '/app/datasets',
+        icon: Lightbulb,
+        enabled: true,
+        canonical: false,
+        feature: 'recommendations',
+      },
+      {
+        label: 'Reports',
+        to: '/app/datasets',
+        icon: GitBranch,
+        enabled: true,
+        canonical: false,
+        feature: 'reports',
+      },
+      { label: 'AI Copilot', to: '/app/copilot', icon: Bot, enabled: true, feature: 'copilot' },
+    ],
+  },
+  {
+    label: 'Operate',
+    items: [
+      {
+        label: 'Infrastructure',
+        to: '/app/infrastructure',
+        icon: Gauge,
+        enabled: true,
+        feature: 'infrastructure',
+      },
+    ],
+  },
 ] as const;
+
+/** Flat list retained for legacy consumers. */
+export const APP_NAV_ITEMS: readonly NavItem[] = APP_NAV_GROUPS.flatMap((g) => g.items);

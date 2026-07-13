@@ -1,13 +1,16 @@
 /*
- * Global styles and design tokens.
+ * Delphi design tokens — the "Evidence & Ink" design language.
  *
- * Tailwind v4 is configured CSS-first: `@import "tailwindcss"` pulls in the
- * framework, and the design system is expressed as CSS custom properties that
- * `@theme inline` maps onto Tailwind's color scale. Light and dark palettes are
- * defined once here; components reference semantic tokens (e.g. `bg-background`,
- * `text-muted-foreground`) rather than raw colours, so re-theming never touches
- * component code. The palette is an intentionally restrained neutral scale in
- * the spirit of Linear / Vercel / Stripe dashboards.
+ * Tailwind v4 is configured CSS-first. The system is built on three ideas:
+ *
+ *   1. Ink on paper  — warm-tinted near-monochrome surfaces (never sterile gray).
+ *   2. One signal    — vermilion, used exclusively for causal signal: primary
+ *                      actions, active states, evidence, chart emphasis.
+ *   3. Hairlines     — 1px borders and flat surfaces; elevation communicates
+ *                      layering (popovers), never decoration.
+ *
+ * Components reference semantic tokens only (bg-background, text-signal…),
+ * so re-theming never touches component code.
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -15,67 +18,89 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* Paper (light) */
+  --background: oklch(0.988 0.002 85);
+  --foreground: oklch(0.205 0.006 75);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.205 0.006 75);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.205 0.006 75);
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Signal — vermilion. The only saturated hue in the chrome. */
+  --primary: oklch(0.545 0.175 34);
+  --primary-foreground: oklch(0.988 0.004 85);
+
+  --secondary: oklch(0.955 0.003 85);
+  --secondary-foreground: oklch(0.255 0.006 75);
+  --muted: oklch(0.955 0.003 85);
+  --muted-foreground: oklch(0.5 0.008 75);
+  --accent: oklch(0.945 0.005 80);
+  --accent-foreground: oklch(0.225 0.006 75);
+  --destructive: oklch(0.54 0.21 22);
+  --destructive-foreground: oklch(0.988 0.004 85);
+  --border: oklch(0.905 0.004 85);
+  --input: oklch(0.885 0.005 85);
+  --ring: oklch(0.65 0.14 34);
+
+  --sidebar: oklch(0.972 0.003 85);
+  --sidebar-foreground: oklch(0.205 0.006 75);
+  --sidebar-primary: oklch(0.545 0.175 34);
+  --sidebar-primary-foreground: oklch(0.988 0.004 85);
+  --sidebar-accent: oklch(0.93 0.004 82);
+  --sidebar-accent-foreground: oklch(0.205 0.006 75);
+  --sidebar-border: oklch(0.9 0.004 85);
+  --sidebar-ring: oklch(0.65 0.14 34);
+
+  /* Charts — one signal + muted scientific supports. */
+  --chart-1: oklch(0.545 0.175 34); /* vermilion (emphasis) */
+  --chart-2: oklch(0.52 0.075 255); /* slate blue */
+  --chart-3: oklch(0.58 0.085 150); /* moss */
+  --chart-4: oklch(0.72 0.115 80); /* ochre */
+  --chart-5: oklch(0.52 0.1 320); /* plum */
+  --chart-6: oklch(0.6 0.075 210); /* petrol */
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.185 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.185 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* Ink (dark) */
+  --background: oklch(0.165 0.005 75);
+  --foreground: oklch(0.955 0.004 85);
+  --card: oklch(0.2 0.005 75);
+  --card-foreground: oklch(0.955 0.004 85);
+  --popover: oklch(0.21 0.005 75);
+  --popover-foreground: oklch(0.955 0.004 85);
 
-  --sidebar: oklch(0.185 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --primary: oklch(0.665 0.16 38);
+  --primary-foreground: oklch(0.145 0.01 40);
+
+  --secondary: oklch(0.255 0.005 75);
+  --secondary-foreground: oklch(0.955 0.004 85);
+  --muted: oklch(0.25 0.005 75);
+  --muted-foreground: oklch(0.69 0.007 80);
+  --accent: oklch(0.265 0.006 75);
+  --accent-foreground: oklch(0.955 0.004 85);
+  --destructive: oklch(0.64 0.19 24);
+  --destructive-foreground: oklch(0.145 0.01 30);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.6 0.13 36);
+
+  --sidebar: oklch(0.185 0.005 75);
+  --sidebar-foreground: oklch(0.955 0.004 85);
+  --sidebar-primary: oklch(0.665 0.16 38);
+  --sidebar-primary-foreground: oklch(0.145 0.01 40);
+  --sidebar-accent: oklch(0.255 0.006 75);
+  --sidebar-accent-foreground: oklch(0.955 0.004 85);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.6 0.13 36);
+
+  --chart-1: oklch(0.665 0.16 38);
+  --chart-2: oklch(0.62 0.08 255);
+  --chart-3: oklch(0.66 0.09 150);
+  --chart-4: oklch(0.76 0.115 80);
+  --chart-5: oklch(0.62 0.1 320);
+  --chart-6: oklch(0.68 0.08 210);
 }
 
 @theme inline {
@@ -83,6 +108,13 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Typography — Inter for UI, Newsreader for display, JetBrains Mono for data. */
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, ui-serif, serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -112,6 +144,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 }
 
 @layer base {
@@ -123,6 +162,52 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings:
       'rlig' 1,
-      'calt' 1;
+      'calt' 1,
+      'ss01' 1;
   }
+
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  kbd {
+    @apply text-muted-foreground border-border bg-muted/60 inline-flex h-5 min-w-5 items-center justify-center rounded border px-1 font-mono text-[10px] font-medium;
+  }
+
+  /* Quiet scrollbars that match the surface. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+
+  /* Motion is always optional. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility bg-plot-grid {
+  /* Scientific plotting-paper motif — Delphi's signature canvas texture. */
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--border) 70%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+}
+
+@utility text-display {
+  /* Editorial display setting: serif, tight, slightly italic optical voice. */
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  font-weight: 500;
 }

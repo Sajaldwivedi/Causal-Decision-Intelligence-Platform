@@ -31,12 +31,13 @@ import { cn } from '@/lib/utils';
 
 const STEPS = ['Question', 'Variables', 'DAG', 'Results'] as const;
 
+/** Variable roles use the Delphi visualization palette (see lib/chart-theme). */
 const ROLE_COLORS: Record<string, string> = {
-  treatment: '#3b82f6',
-  outcome: '#22c55e',
-  confounder: '#f59e0b',
-  mediator: '#a855f7',
-  unknown: '#64748b',
+  treatment: '#c2410c', // vermilion — the intervention is the signal
+  outcome: '#4d7c5f', // moss
+  confounder: '#b45309', // ochre
+  mediator: '#86589b', // plum
+  unknown: '#64748b', // slate
 };
 
 function nodeStyle(role?: string) {
@@ -61,13 +62,12 @@ function TreatmentEffectChart({ run }: { run: CausalAnalysisRun }) {
         {
           type: 'bar',
           data: [te.ate, te.att, te.atc].map((v) => (v != null ? v : 0)),
-          itemStyle: { color: '#3b82f6' },
         },
       ],
     }),
     [te],
   );
-  return <ReactECharts option={option} style={{ height: 220 }} />;
+  return <ReactECharts option={option} theme="delphi" style={{ height: 220 }} />;
 }
 
 function ResultPanel({ run }: { run: CausalAnalysisRun }) {
@@ -196,7 +196,7 @@ export function DatasetCausalPage() {
   const buildDagPayload = () => {
     const dagNodes: DAGNode[] = nodes.map((n) => ({
       id: n.id,
-      label: String(n.data.label ?? n.id),
+      label: typeof n.data.label === 'string' ? n.data.label : n.id,
       role: n.id === treatment ? 'treatment' : n.id === outcome ? 'outcome' : 'confounder',
       position: n.position,
     }));
@@ -250,7 +250,7 @@ export function DatasetCausalPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          <h1 className="text-display flex items-center gap-2 text-2xl sm:text-[1.75rem]">
             <Network className="h-6 w-6" />
             Causal Inference
           </h1>
@@ -347,10 +347,20 @@ export function DatasetCausalPage() {
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-              <Button onClick={handleSaveDag} disabled={createDagMutation.isPending}>
+              <Button
+                onClick={() => {
+                  void handleSaveDag();
+                }}
+                disabled={createDagMutation.isPending}
+              >
                 Save DAG
               </Button>
-              <Button onClick={handleRun} disabled={runMutation.isPending}>
+              <Button
+                onClick={() => {
+                  void handleRun();
+                }}
+                disabled={runMutation.isPending}
+              >
                 {runMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
                 Run analysis
               </Button>

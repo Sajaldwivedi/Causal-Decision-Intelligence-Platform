@@ -80,7 +80,7 @@ export function CommandPalette({ datasetId, projectId, open, onOpenChange }: Com
                   type="button"
                   className="hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm"
                   onClick={() => {
-                    navigate(action.path);
+                    void navigate(action.path);
                     onOpenChange(false);
                   }}
                 >
@@ -104,7 +104,7 @@ export function CommandPalette({ datasetId, projectId, open, onOpenChange }: Com
                 className="hover:bg-muted flex w-full flex-col rounded-md px-2 py-2 text-left"
                 onClick={() => {
                   if (result.dataset_id) {
-                    navigate(`/app/workspace/${result.dataset_id}`);
+                    void navigate(`/app/workspace/${result.dataset_id}`);
                   }
                   onOpenChange(false);
                 }}
@@ -131,12 +131,14 @@ export function GlobalSearchTrigger({ onClick }: GlobalSearchTriggerProps) {
     <Button
       variant="outline"
       size="sm"
-      className={cn('text-muted-foreground hidden h-8 gap-2 sm:flex')}
+      className={cn(
+        'text-muted-foreground hidden h-8 w-full max-w-xs justify-start gap-2 font-normal sm:flex',
+      )}
       onClick={onClick}
     >
       <Search className="size-3.5" />
-      <span>Search</span>
-      <kbd className="bg-muted rounded px-1 text-[10px]">⌘K</kbd>
+      <span className="flex-1 text-left">Search analyses, datasets, sessions…</span>
+      <kbd>⌘K</kbd>
     </Button>
   );
 }

@@ -21,6 +21,7 @@ from tests.fakes import FakeHealthProbe
 from tests.identity_fakes import InMemoryIdentityStore
 from tests.dataset_fakes import InMemoryDatasetStore
 from tests.infrastructure_fakes import InMemoryInfrastructureStore
+from tests.copilot_fakes import InMemoryCopilotStore
 
 
 @pytest.fixture(autouse=True)
@@ -126,10 +127,16 @@ def infrastructure_store() -> InMemoryInfrastructureStore:
 
 
 @pytest.fixture
+def copilot_store() -> InMemoryCopilotStore:
+    return InMemoryCopilotStore()
+
+
+@pytest.fixture
 def dataset_app(
     identity_app: FastAPI,
     dataset_store: InMemoryDatasetStore,
     infrastructure_store: InMemoryInfrastructureStore,
+    copilot_store: InMemoryCopilotStore,
     settings: Settings,
     tmp_path,
 ) -> FastAPI:
@@ -189,6 +196,12 @@ def dataset_app(
     )
     infra = infrastructure_store
     identity_app.dependency_overrides[deps.get_analytics_job_repository] = lambda: infra.job_repo()
+    identity_app.dependency_overrides[deps.get_copilot_conversation_repository] = (
+        lambda: copilot_store.conversation_repo()
+    )
+    identity_app.dependency_overrides[deps.get_copilot_message_repository] = (
+        lambda: copilot_store.message_repo()
+    )
     identity_app.state.job_queue = infra.queue
     identity_app.state.cache_store = infra.cache
     return identity_app

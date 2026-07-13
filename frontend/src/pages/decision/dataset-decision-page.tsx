@@ -39,7 +39,7 @@ function PriorityMatrix({ recommendations }: { recommendations: Recommendation[]
     }),
     [recommendations],
   );
-  return <ReactECharts option={option} style={{ height: 280 }} />;
+  return <ReactECharts option={option} theme="delphi" style={{ height: 280 }} />;
 }
 
 function ResultsPanel({ run }: { run: DecisionRun }) {
@@ -187,7 +187,7 @@ export function DatasetDecisionPage() {
     <div className="mx-auto max-w-5xl space-y-8 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          <h1 className="text-display flex items-center gap-2 text-2xl sm:text-[1.75rem]">
             <Lightbulb className="size-6" />
             Decision Intelligence
           </h1>
@@ -310,7 +310,9 @@ export function DatasetDecisionPage() {
             </div>
             <Button
               className="sm:col-span-3"
-              onClick={handleRun}
+              onClick={() => {
+                void handleRun();
+              }}
               disabled={runMutation.isPending}
             >
               {runMutation.isPending ? (

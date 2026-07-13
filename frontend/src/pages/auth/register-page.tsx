@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/input';
 import { useRegisterMutation } from '@/features/auth/hooks';
 import { ApiError } from '@/services/api/client';
+
+import { AuthShell } from './auth-shell';
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -27,60 +28,68 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-16">
-      <Card>
-        <CardHeader>
-          <CardTitle>Create account</CardTitle>
-          <CardDescription>Start building causal decision intelligence in Delphi.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form className="flex flex-col gap-4" onSubmit={(event) => { void handleSubmit(event); }}>
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full name</Label>
-              <Input
-                id="fullName"
-                required
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <p className="text-muted-foreground text-xs">At least 8 characters with a letter and a number.</p>
-            </div>
-            {error ? <p className="text-destructive text-sm">{error}</p> : null}
-            <Button type="submit" disabled={register.isPending}>
-              {register.isPending ? 'Creating account…' : 'Create account'}
-            </Button>
-          </form>
-          <p className="text-muted-foreground mt-4 text-sm">
-            Already have an account?{' '}
-            <Link className="text-foreground underline-offset-4 hover:underline" to="/login">
-              Sign in
-            </Link>
+    <AuthShell
+      title="Create your account"
+      subtitle="Start building causal decision intelligence in minutes."
+    >
+      <form
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
+      >
+        <div className="space-y-2">
+          <Label htmlFor="fullName">Full name</Label>
+          <Input
+            id="fullName"
+            required
+            placeholder="Ada Lovelace"
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <p className="text-muted-foreground text-xs">
+            At least 8 characters with a letter and a number.
           </p>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+        {error ? (
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" size="lg" disabled={register.isPending}>
+          {register.isPending ? 'Creating account…' : 'Create account'}
+        </Button>
+      </form>
+      <p className="text-muted-foreground mt-6 text-sm">
+        Already have an account?{' '}
+        <Link className="text-primary font-medium underline-offset-4 hover:underline" to="/login">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

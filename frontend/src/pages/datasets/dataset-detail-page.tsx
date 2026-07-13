@@ -81,7 +81,7 @@ export function DatasetDetailPage() {
             </Link>{' '}
             / {row.name}
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight">{row.name}</h2>
+          <h2 className="text-display text-2xl sm:text-[1.75rem]">{row.name}</h2>
           {row.description ? (
             <p className="text-muted-foreground mt-1 text-sm">{row.description}</p>
           ) : null}

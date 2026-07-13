@@ -100,6 +100,12 @@ const InfrastructureDashboardPage = lazy(() =>
   })),
 );
 
+const CopilotWorkspacePage = lazy(() =>
+  import('@/pages/copilot/copilot-workspace-page').then((module) => ({
+    default: module.CopilotWorkspacePage,
+  })),
+);
+
 /** Application route table. App routes are lazy-loaded to keep the marketing bundle lean. */
 export const router = createBrowserRouter([
   {
@@ -236,6 +242,14 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<AppRouteFallback />}>
                 <InfrastructureDashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'copilot',
+            element: (
+              <Suspense fallback={<AppRouteFallback />}>
+                <CopilotWorkspacePage />
               </Suspense>
             ),
           },

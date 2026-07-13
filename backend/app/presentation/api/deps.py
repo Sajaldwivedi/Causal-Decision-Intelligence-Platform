@@ -1810,3 +1810,146 @@ InvalidateDatasetCacheDep = Annotated[
     InvalidateDatasetCacheUseCase, Depends(get_invalidate_dataset_cache_use_case)
 ]
 GetQueueStatusDep = Annotated[GetQueueStatusUseCase, Depends(get_queue_status_use_case)]
+
+# ---------------------------------------------------------------------------
+# Phase 13 — AI Decision Copilot
+# ---------------------------------------------------------------------------
+from app.application.services.copilot.citation_generator import CitationGenerator  # noqa: E402
+from app.application.services.copilot.context_builder import CopilotContextBuilder  # noqa: E402
+from app.application.services.copilot.conversation_manager import (  # noqa: E402
+    CopilotConversationManager,
+)
+from app.application.services.copilot.prompt_composer import CopilotPromptComposer  # noqa: E402
+from app.application.services.copilot.response_validator import (  # noqa: E402
+    CopilotResponseValidator,
+)
+from app.application.use_cases.copilot import (  # noqa: E402
+    CreateCopilotConversationUseCase,
+    GetCopilotContextUseCase,
+    GetCopilotConversationUseCase,
+    ListCopilotConversationsUseCase,
+    SendCopilotMessageUseCase,
+)
+from app.domain.ports.llm_provider import LlmProviderPort  # noqa: E402
+from app.domain.repositories.copilot_conversation_repository import (  # noqa: E402
+    CopilotConversationRepository,
+)
+from app.domain.repositories.copilot_message_repository import CopilotMessageRepository  # noqa: E402
+from app.infrastructure.database.repositories.copilot_repositories import (  # noqa: E402
+    SqlAlchemyCopilotConversationRepository,
+    SqlAlchemyCopilotMessageRepository,
+)
+from app.infrastructure.llm.factory import create_llm_provider  # noqa: E402
+
+
+def get_copilot_conversation_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> CopilotConversationRepository:
+    return SqlAlchemyCopilotConversationRepository(session)
+
+
+def get_copilot_message_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> CopilotMessageRepository:
+    return SqlAlchemyCopilotMessageRepository(session)
+
+
+def get_llm_provider(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> LlmProviderPort:
+    return create_llm_provider(settings)
+
+
+def get_copilot_context_builder(
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    intelligence: Annotated[IntelligenceReportRepository, Depends(get_intelligence_report_repository)],
+    statistics: Annotated[StatisticalAnalysisRepository, Depends(get_statistical_analysis_repository)],
+    causal: Annotated[CausalAnalysisRepository, Depends(get_causal_analysis_repository)],
+    simulations: Annotated[SimulationRunRepository, Depends(get_simulation_run_repository)],
+    decisions: Annotated[DecisionRunRepository, Depends(get_decision_run_repository)],
+    reports: Annotated[ExecutiveReportRepository, Depends(get_executive_report_repository)],
+    sessions: Annotated[DecisionSessionRepository, Depends(get_decision_session_repository)],
+) -> CopilotContextBuilder:
+    return CopilotContextBuilder(
+        datasets, intelligence, statistics, causal, simulations, decisions, reports, sessions
+    )
+
+
+def get_copilot_prompt_composer() -> CopilotPromptComposer:
+    return CopilotPromptComposer()
+
+
+def get_copilot_response_validator() -> CopilotResponseValidator:
+    return CopilotResponseValidator()
+
+
+def get_citation_generator() -> CitationGenerator:
+    return CitationGenerator()
+
+
+def get_copilot_conversation_manager(
+    conversations: Annotated[CopilotConversationRepository, Depends(get_copilot_conversation_repository)],
+    messages: Annotated[CopilotMessageRepository, Depends(get_copilot_message_repository)],
+    context_builder: Annotated[CopilotContextBuilder, Depends(get_copilot_context_builder)],
+    prompt_composer: Annotated[CopilotPromptComposer, Depends(get_copilot_prompt_composer)],
+    validator: Annotated[CopilotResponseValidator, Depends(get_copilot_response_validator)],
+    citations: Annotated[CitationGenerator, Depends(get_citation_generator)],
+    llm: Annotated[LlmProviderPort, Depends(get_llm_provider)],
+) -> CopilotConversationManager:
+    return CopilotConversationManager(
+        conversations, messages, context_builder, prompt_composer, validator, citations, llm
+    )
+
+
+def get_create_copilot_conversation_use_case(
+    conversations: Annotated[CopilotConversationRepository, Depends(get_copilot_conversation_repository)],
+    datasets: Annotated[DatasetRepository, Depends(get_dataset_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> CreateCopilotConversationUseCase:
+    return CreateCopilotConversationUseCase(conversations, datasets, authorization, audit)
+
+
+def get_send_copilot_message_use_case(
+    conversations: Annotated[CopilotConversationRepository, Depends(get_copilot_conversation_repository)],
+    messages: Annotated[CopilotMessageRepository, Depends(get_copilot_message_repository)],
+    manager: Annotated[CopilotConversationManager, Depends(get_copilot_conversation_manager)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+    audit: Annotated[AuditService, Depends(get_audit_service)],
+) -> SendCopilotMessageUseCase:
+    return SendCopilotMessageUseCase(conversations, messages, manager, authorization, audit)
+
+
+def get_get_copilot_conversation_use_case(
+    conversations: Annotated[CopilotConversationRepository, Depends(get_copilot_conversation_repository)],
+    messages: Annotated[CopilotMessageRepository, Depends(get_copilot_message_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetCopilotConversationUseCase:
+    return GetCopilotConversationUseCase(conversations, messages, authorization)
+
+
+def get_list_copilot_conversations_use_case(
+    conversations: Annotated[CopilotConversationRepository, Depends(get_copilot_conversation_repository)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> ListCopilotConversationsUseCase:
+    return ListCopilotConversationsUseCase(conversations, authorization)
+
+
+def get_get_copilot_context_use_case(
+    context_builder: Annotated[CopilotContextBuilder, Depends(get_copilot_context_builder)],
+    authorization: Annotated[AuthorizationService, Depends(get_authorization_service)],
+) -> GetCopilotContextUseCase:
+    return GetCopilotContextUseCase(context_builder, authorization)
+
+
+CreateCopilotConversationDep = Annotated[
+    CreateCopilotConversationUseCase, Depends(get_create_copilot_conversation_use_case)
+]
+SendCopilotMessageDep = Annotated[SendCopilotMessageUseCase, Depends(get_send_copilot_message_use_case)]
+GetCopilotConversationDep = Annotated[
+    GetCopilotConversationUseCase, Depends(get_get_copilot_conversation_use_case)
+]
+ListCopilotConversationsDep = Annotated[
+    ListCopilotConversationsUseCase, Depends(get_list_copilot_conversations_use_case)
+]
+GetCopilotContextDep = Annotated[GetCopilotContextUseCase, Depends(get_get_copilot_context_use_case)]

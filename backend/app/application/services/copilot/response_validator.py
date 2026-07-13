@@ -76,10 +76,9 @@ class CopilotResponseValidator:
     @staticmethod
     def _contains_fabricated_numbers(content: str, context: StructuredContext) -> bool:
         """Heuristic: flag invented p-values or ATEs when no context exists."""
-        if not context.statistics and "p-value" in content.lower():
+        lower = content.lower()
+        if not context.statistics and re.search(r"\bp[- ]?value\b", lower):
             return True
-        if not context.causal and "ate" in content.lower():
+        if not context.causal and re.search(r"\bate\b", lower):
             return True
-        if not context.decisions and "recommend" in content.lower() and "#" not in content:
-            return False  # allow general language
         return False

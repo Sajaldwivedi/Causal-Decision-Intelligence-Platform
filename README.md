@@ -16,7 +16,7 @@ analytics** — not from large language models. The core engine is statistically
 transparent by design. LLMs play a strictly supporting role: they explain analytical results in
 plain language; they never produce the analysis itself.
 
-> **Status: Phase 12 — Production Hardening.** Enterprise API security, strengthened RBAC, audit system, request tracing, reliability patterns, failure recovery, hardened frontend, and operational documentation.
+> **Status: Phase 13 — AI Decision Copilot.** Structured context builder, replaceable LLM providers, tool routing, response validation, evidence citations, conversation persistence, and enterprise copilot workspace.
 > See the [Roadmap](docs/roadmap.md).
 
 ## Table of contents
@@ -149,6 +149,7 @@ make lint && make test          # backend + frontend gates
 - [Observability guide](docs/observability.md)
 - [Threat model](docs/threat-model.md)
 - [Operational runbook](docs/operational-runbook.md)
+- [AI Decision Copilot (Phase 13)](docs/copilot.md)
 - [Getting started](docs/getting-started.md)
 - [Environment variables](docs/environment-variables.md)
 - [Roadmap](docs/roadmap.md)

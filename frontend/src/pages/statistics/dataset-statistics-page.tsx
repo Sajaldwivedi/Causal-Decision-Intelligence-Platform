@@ -52,14 +52,7 @@ function AssumptionPanel({ run }: { run: AnalysisRun }) {
 }
 
 function EffectSizeViewer({ run }: { run: AnalysisRun }) {
-  const sizes = run.result?.effect_sizes ?? [];
-  if (!sizes.length) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Effect size not available for this analysis type.
-      </p>
-    );
-  }
+  const sizes = useMemo(() => run.result?.effect_sizes ?? [], [run]);
   const option = useMemo(
     () => ({
       tooltip: {},
@@ -71,12 +64,13 @@ function EffectSizeViewer({ run }: { run: AnalysisRun }) {
           data: sizes.map((e) => ({
             value: e.value,
             itemStyle: {
+              // Delphi palette: large effects carry the signal color.
               color:
                 e.magnitude === 'large'
-                  ? '#ef4444'
+                  ? '#c2410c'
                   : e.magnitude === 'medium'
-                    ? '#f59e0b'
-                    : '#3b82f6',
+                    ? '#b45309'
+                    : '#64748b',
             },
           })),
         },
@@ -84,9 +78,16 @@ function EffectSizeViewer({ run }: { run: AnalysisRun }) {
     }),
     [sizes],
   );
+  if (!sizes.length) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Effect size not available for this analysis type.
+      </p>
+    );
+  }
   return (
     <div className="space-y-3">
-      <ReactECharts option={option} style={{ height: 220 }} />
+      <ReactECharts option={option} theme="delphi" style={{ height: 220 }} />
       {sizes.map((e) => (
         <p key={e.name} className="text-sm">
           <span className="font-medium">{e.name}</span> ({e.magnitude}): {e.interpretation}
@@ -276,7 +277,7 @@ export function DatasetStatisticsPage() {
             <ChevronRight className="h-3 w-3" />
             <span>Statistical Analysis</span>
           </div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          <h1 className="text-display flex items-center gap-2 text-2xl sm:text-[1.75rem]">
             <BarChart3 className="h-6 w-6" />
             Statistical Analysis
           </h1>
@@ -384,7 +385,12 @@ export function DatasetStatisticsPage() {
               <Button variant="outline" onClick={() => setStep(0)}>
                 Back
               </Button>
-              <Button onClick={handleRecommend} disabled={recommendMutation.isPending}>
+              <Button
+                onClick={() => {
+                  void handleRecommend();
+                }}
+                disabled={recommendMutation.isPending}
+              >
                 {recommendMutation.isPending ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -427,7 +433,12 @@ export function DatasetStatisticsPage() {
               <Button variant="outline" onClick={() => setStep(1)}>
                 Back
               </Button>
-              <Button onClick={handleRun} disabled={runMutation.isPending}>
+              <Button
+                onClick={() => {
+                  void handleRun();
+                }}
+                disabled={runMutation.isPending}
+              >
                 {runMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Run analysis
               </Button>

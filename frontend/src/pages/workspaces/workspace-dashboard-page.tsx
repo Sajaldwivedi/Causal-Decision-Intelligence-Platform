@@ -39,7 +39,7 @@ export function WorkspaceDashboardPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Workspaces</h2>
+        <h2 className="text-display text-2xl sm:text-[1.75rem]">Workspaces</h2>
         <p className="text-muted-foreground mt-1 text-sm">
           Partition projects and future datasets within your organization.
         </p>

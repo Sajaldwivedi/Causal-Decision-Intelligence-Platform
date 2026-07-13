@@ -25,6 +25,13 @@ import {
 } from '@/features/executive';
 import { cn } from '@/lib/utils';
 
+/** Safe display of loosely-typed narrative fields from the API. */
+function asText(value: unknown, fallback: string): string {
+  if (typeof value === 'string' && value.length > 0) return value;
+  if (typeof value === 'number') return String(value);
+  return fallback;
+}
+
 function HealthBadge({ score }: { score: number }) {
   const label = score >= 0.75 ? 'Strong' : score >= 0.5 ? 'Stable' : 'Needs attention';
   const tone =
@@ -159,7 +166,7 @@ function ReportViewer({ report }: { report: ExecutiveReport }) {
             <CardDescription>Expected ROI</CardDescription>
             <CardTitle>
               <TrendingUp className="mr-1 inline size-4" />
-              {String(result.expected_roi?.narrative ?? '—').slice(0, 80)}…
+              {asText(result.expected_roi?.narrative, '—').slice(0, 80)}…
             </CardTitle>
           </CardHeader>
         </Card>
@@ -167,7 +174,7 @@ function ReportViewer({ report }: { report: ExecutiveReport }) {
           <CardHeader className="pb-2">
             <CardDescription>Risk</CardDescription>
             <CardTitle className="text-sm font-normal">
-              {String(result.expected_risks?.summary ?? 'Review risk tolerance.')}
+              {asText(result.expected_risks?.summary, 'Review risk tolerance.')}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -306,7 +313,7 @@ export function DatasetExecutivePage() {
               Back to dataset
             </Link>
           </Button>
-          <h1 className="text-2xl font-semibold tracking-tight">Executive Intelligence</h1>
+          <h1 className="text-display text-2xl sm:text-[1.75rem]">Executive Intelligence</h1>
           <p className="text-muted-foreground">
             Business-ready reports from your decision pipeline — no statistical jargon required.
           </p>

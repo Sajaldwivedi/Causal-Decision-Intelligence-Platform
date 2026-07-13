@@ -33,6 +33,14 @@ import {
 } from '@/features/workspace';
 import { cn } from '@/lib/utils';
 
+/** Safe display of loosely-typed comparison values from the API. */
+function formatComparisonValue(value: unknown): string {
+  if (value == null) return '—';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
+}
+
 function WorkflowRail({
   currentStep,
   percent,
@@ -133,7 +141,7 @@ export function DecisionWorkspacePage() {
     if (sessionId && step) {
       await updateSession.mutateAsync({ current_step: step });
     }
-    if (href) navigate(href);
+    if (href) void navigate(href);
   }
 
   return (
@@ -146,7 +154,7 @@ export function DecisionWorkspacePage() {
               {dataset.data?.name ?? 'Dataset'}
             </Link>
           </Button>
-          <h1 className="text-xl font-semibold tracking-tight">Decision Workspace</h1>
+          <h1 className="text-display text-xl">Decision Workspace</h1>
           <p className="text-muted-foreground text-sm">
             End-to-end analytical journey — intelligence through executive reporting.
           </p>
@@ -315,8 +323,8 @@ export function DecisionWorkspacePage() {
                         )}
                       >
                         <span className="text-muted-foreground">{item.label}</span>
-                        <span>{String(item.value_a ?? '—')}</span>
-                        <span>{String(item.value_b ?? '—')}</span>
+                        <span>{formatComparisonValue(item.value_a)}</span>
+                        <span>{formatComparisonValue(item.value_b)}</span>
                       </div>
                     ))}
                   </div>

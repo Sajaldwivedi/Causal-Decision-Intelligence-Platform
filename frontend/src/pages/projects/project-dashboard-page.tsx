@@ -45,7 +45,7 @@ export function ProjectDashboardPage() {
             </Link>{' '}
             / Projects
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
+          <h2 className="text-display text-2xl sm:text-[1.75rem]">Projects</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             Analytical work units where datasets and simulations will attach in later phases.
           </p>

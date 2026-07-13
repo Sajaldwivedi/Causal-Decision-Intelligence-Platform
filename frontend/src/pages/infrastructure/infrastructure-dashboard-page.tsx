@@ -13,6 +13,13 @@ import {
 } from '@/features/infrastructure';
 import { cn } from '@/lib/utils';
 
+/** Safe display of loosely-typed metric values from the API. */
+function asMetric(value: unknown): string {
+  if (typeof value === 'string' && value.length > 0) return value;
+  if (typeof value === 'number') return String(value);
+  return '—';
+}
+
 function MetricTile({
   label,
   value,
@@ -63,7 +70,7 @@ export function InfrastructureDashboardPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Infrastructure</h2>
+        <h2 className="text-display text-2xl sm:text-[1.75rem]">Infrastructure</h2>
         <p className="text-muted-foreground text-sm">
           Enterprise analytics infrastructure — jobs, queue, cache, and system health.
         </p>
@@ -210,9 +217,9 @@ export function InfrastructureDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="text-muted-foreground text-sm">
-              <p>Hits: {String(cache.data?.hits ?? '—')}</p>
-              <p>Misses: {String(cache.data?.misses ?? '—')}</p>
-              <p>Backend: {String(cache.data?.backend ?? '—')}</p>
+              <p>Hits: {asMetric(cache.data?.hits)}</p>
+              <p>Misses: {asMetric(cache.data?.misses)}</p>
+              <p>Backend: {asMetric(cache.data?.backend)}</p>
             </CardContent>
           </Card>
 
@@ -224,7 +231,7 @@ export function InfrastructureDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="text-muted-foreground text-sm">
-              <p>Depth: {String(queue.data?.queue_depth ?? '—')}</p>
+              <p>Depth: {asMetric(queue.data?.queue_depth)}</p>
             </CardContent>
           </Card>
 

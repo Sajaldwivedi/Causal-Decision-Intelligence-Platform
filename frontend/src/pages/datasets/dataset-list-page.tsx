@@ -35,7 +35,7 @@ export function DatasetListPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Datasets</h2>
+          <h2 className="text-display text-2xl sm:text-[1.75rem]">Datasets</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             Versioned, validated data assets for your project.
           </p>
