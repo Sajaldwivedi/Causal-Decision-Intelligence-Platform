@@ -22,17 +22,17 @@ authors = [{ name = "Delphi Engineering" }]
 
 dependencies = [
     # --- Web framework & server ---------------------------------------------
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.34.0",
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.52.1",
     # --- Configuration & validation -----------------------------------------
     "pydantic>=2.9.0",
-    "pydantic-settings>=2.5.0",
+    "pydantic-settings>=2.15.0",
     # --- Persistence ---------------------------------------------------------
-    "sqlalchemy[asyncio]>=2.0.36",
+    "sqlalchemy[asyncio]>=2.0.51",
     "asyncpg>=0.30.0",
-    "alembic>=1.14.0",
+    "alembic>=1.19.1",
     # --- Cache / key-value ---------------------------------------------------
-    "redis>=5.2.0",
+    "redis>=8.1.0",
     # --- Observability -------------------------------------------------------
     "structlog>=24.4.0",
     # --- Authentication & security (Phase 2) ---------------------------------
@@ -41,11 +41,11 @@ dependencies = [
     "email-validator>=2.2.0",
     "slowapi>=0.1.9",
     # --- Dataset ingestion (Phase 3) -------------------------------------------
-    "polars>=1.12.0",
+    "polars>=1.43.2",
     "fastexcel>=0.14.0",
     "python-multipart>=0.0.20",
     # --- Statistical analysis (Phase 5) ----------------------------------------
-    "numpy>=2.1.0",
+    "numpy>=2.5.2",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
     # --- Causal inference (Phase 6) --------------------------------------------
@@ -58,9 +58,9 @@ dependencies = [
 # Scientific/analytics stack. Declared now for a stable contract, but NOT part
 # of the base runtime image until the analytics engine lands in a later phase.
 analytics = [
-    "polars>=1.12.0",
-    "duckdb>=1.1.0",
-    "numpy>=2.1.0",
+    "polars>=1.43.2",
+    "duckdb>=1.5.5",
+    "numpy>=2.5.2",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
 ]
@@ -71,10 +71,10 @@ dev = [
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=6.0.0",
     "httpx>=0.28.0",
-    "ruff>=0.12.0",
+    "ruff>=0.16.2",
     "black>=25.1.0",
-    "mypy>=1.16.0",
-    "pre-commit>=4.0.0",
+    "mypy>=2.3.0",
+    "pre-commit>=4.6.2",
 ]
 
 [build-system]
